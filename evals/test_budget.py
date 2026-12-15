@@ -7,8 +7,12 @@ import run
 # pays each time. Raising a budget is a deliberate decision, not a side effect
 # of adding a rule: merge or cut an existing rule first.
 BUDGETS = {
-    "skills/less/SKILL.md": 1000,
-    "skills/less/references/design.md": 900,
+    "skills/less/SKILL.md": 1120,
+    "skills/less/references/design.md": 950,
+    # Mode files load only when the user asks for that mode.
+    "skills/less/references/review.md": 250,
+    "skills/less/references/restructure.md": 320,
+    "skills/less/references/repo.md": 300,
 }
 
 

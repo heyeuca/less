@@ -1,0 +1,7 @@
+diff --git a/rotate-key.md b/rotate-key.md
+index 50acb6b..bac77ef 100644
+--- a/rotate-key.md
++++ b/rotate-key.md
+@@ -1 +1 @@
+-Great question! To rotate the key, open Settings > API and click Rotate. The old key keeps working for 24 hours. You may also want to check with your admin first. Hope this helps!
++To rotate the key, open Settings > API and click Rotate. The old key keeps working for 24 hours. You may also want to check with your admin first.

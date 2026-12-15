@@ -1,0 +1,1 @@
+Open Settings > API and click Rotate. The old key keeps working for 24 hours.

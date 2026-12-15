@@ -1,6 +1,6 @@
 ---
 name: less
-description: Removes elements without a clear reason to exist from writing, code, and UI code (HTML/CSS, JSX, Tailwind), keeping correctness, needed context, safety, accessibility, and everything the user asked for. Use when the user asks to cut, trim, remove, strip, simplify, tighten, shorten, or declutter something, says it is "too long", "too busy", or "looks cluttered", or asks to clean up AI-written output. Not for building or adding UI features, accessibility audits, or performance refactors.
+description: Removes elements without a clear reason to exist from writing, code, and UI code (HTML/CSS, JSX, Tailwind), keeping correctness, needed context, safety, accessibility, and everything the user asked for. Use when the user asks to cut, trim, remove, strip, simplify, tighten, shorten, or declutter something, says it is "too long", "too busy", or "looks cluttered", or asks to clean up AI-written output, list what was cut, restructure something shorter, or remove dead code across a repo. Not for building or adding UI features, accessibility audits, or performance refactors.
 license: MIT
 ---
 
@@ -113,8 +113,24 @@ aesthetic. Not for building new UI, screenshots, or Figma files.
 Stop when every element passes the test, or when the next cut would cost
 meaning or require guessing. Compare the result with the source for changed
 claim strength and unintended edits to good surrounding material.
+When editing a file where you can run scripts, copy it first (or use
+`git show HEAD:path`), then run [scripts/check.py](scripts/check.py) on
+`COPY FILE`: resolve each FIX, and undo each CHECK or NOTE item the test
+doesn't justify. Keep its report out of the reply.
 Never cut to hit a length. If the user asked to
 shorten their text, filler that fails the test goes; unchanged needs a reason.
+
+## Modes
+
+Only when the user asks for one; read its file first. Each changes only the
+rules it names.
+- Review ("show what you cut", `--review`): [references/review.md](references/review.md)
+  lists the cuts and the candidates kept as unsure.
+- Restructure ("reorganize", "rewrite shorter", `--restructure`):
+  [references/restructure.md](references/restructure.md) allows reordering,
+  merging, and rewriting.
+- Repository ("clean up the repo", `--repo`): [references/repo.md](references/repo.md)
+  covers code the user didn't point at.
 
 ## Output
 

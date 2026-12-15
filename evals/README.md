@@ -107,6 +107,32 @@ and [evaluation protocol](https://github.com/theclaymethod/unslop/blob/17ed39c9d
 The cases and implementation here are written for less; no scanner, voice
 preset, or rewrite pipeline is imported.
 
+## The shipped checker
+
+`skills/less/scripts/check.py` compares a result with its source at use time
+(see [DECISIONS](../docs/DECISIONS.md)). `python3 evals/check_corpus.py` runs
+it on reference answers, `bad_after` answers, and archived with-skill replies,
+and prints how many of each it flags; `-v` lists the findings. `test_check.py`
+keeps the reference answers free of FIX and the known misses flagged. The cases tuned its word lists, so this is a
+regression record, not a measurement of the skill.
+
+`skills/less/scripts/render.mjs` is the same idea for UI: it compares the
+rendered page before and after an edit. `node render_corpus.mjs` in
+`evals/design` runs it on every HTML case's `after` and `bad_after` and on the
+demo pages; `npm test` there runs its self-tests (`test/render.mjs`).
+
+## Mode cases
+
+A case with `mode` (`review`, `restructure`) asks for that mode. Its `request`
+replaces the standard removal command in both arms, and the with-skill prompt
+also carries `references/<mode>.md`. RV01–RV02 cover review: the reduced text
+comes first, then `--- less review ---`, then the lists, so span checks still
+read the text. RS01–RS04 cover restructure, with RS03 as the case where
+nothing is gained and the input comes back unchanged. Repository mode needs
+files, so its cases are R04 (a handler reached only through `getattr` stays)
+and R05 (an option whose only caller is dead goes with it) under `repos/`.
+None of these has been run by a model.
+
 ## Rule coverage
 
 Rules in `SKILL.md` (W, S, M) and `references/design.md` (C, K) carry stable

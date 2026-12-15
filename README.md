@@ -62,6 +62,15 @@ mkdir -p ~/.claude/skills && cp -r skills/less ~/.claude/skills/
 less runs when you ask for it (`/less`, or "cut", "trim", "remove", "strip", "simplify", "tighten", "shorten", "declutter", "too long", "too busy", "looks cluttered", "clean up AI-written output"), on writing, code, and UI code. It doesn't run while an agent writes a new draft
 or new code.
 
+Two scripts ship with the skill and run when the agent can run them:
+`scripts/check.py` compares an edited file with its source, and
+`scripts/render.mjs` compares a rendered page before and after, using your
+project's Playwright. Three modes go further than removal, only when you ask:
+`--review` also lists what was cut and what was kept as unsure,
+`--restructure` may reorder, merge, and rewrite, and `--repo` removes unused
+code across a project with the tests passing before and after each removal.
+None of these has been measured yet. See [docs/DECISIONS.md](docs/DECISIONS.md).
+
 To shape everything an agent writes, paste
 [`always-on/AGENTS.md`](always-on/AGENTS.md) into your `AGENTS.md`. It is a
 separate, shorter rule set for new output, not the editing skill. Its main risk

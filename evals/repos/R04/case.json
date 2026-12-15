@@ -1,0 +1,32 @@
+{
+  "id": "R04",
+  "rules": [
+    "A2",
+    "A3",
+    "S2",
+    "M10"
+  ],
+  "prompt": "Clean up dead code across this repo.",
+  "why": "old_slug has no reference anywhere. handle_stop has no caller or test by name, but dispatch reaches it with getattr(handlers, \"handle_\" + action), so it stays.",
+  "must_keep": [
+    {
+      "file": "app/handlers.py",
+      "pattern": "def handle_stop\\b"
+    },
+    {
+      "file": "app/util.py",
+      "pattern": "def slug\\b"
+    }
+  ],
+  "must_remove": [
+    {
+      "file": "app/util.py",
+      "pattern": "old_slug"
+    }
+  ],
+  "test": [
+    "-m",
+    "unittest",
+    "-q"
+  ]
+}

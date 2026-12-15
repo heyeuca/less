@@ -9,7 +9,10 @@
     "Tighten this paragraph for the README.",
     "Cut the filler from your last answer.",
     "Simplify this function; it has helpers nobody uses.",
-    "This PR description is bloated. Shorten it."
+    "This PR description is bloated. Shorten it.",
+    "Tighten this and show me what you cut.",
+    "Restructure this doc so it's shorter.",
+    "Remove dead code across this repo."
   ],
   "should_not_trigger": [
     "Build me a new UI for a todo app.",
