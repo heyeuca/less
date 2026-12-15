@@ -218,6 +218,29 @@ format was followed. It also showed:
   "To rotate the key", inside a protected span, in five of six runs. Whether
   those are misses or the reference answer is too strict is open.
 
+A second round the same day ran every mode case and D36 (about 60 sessions
+and replies, `evals/results/1.0-smoke/round2/`) and changed four things:
+
+- `check.py --restructure` refused a table as "not shorter" by counting
+  characters, which pushed two sessions to abbreviate `$9 per month`. It now
+  counts words.
+- The restructure check was skipped in three sessions of seven. The sentence is
+  now a last step; after that it ran in six of eight sessions that changed a
+  file.
+- GPT rewrote RS03, the clean restructure case, in six replies of six. A word
+  threshold in X5 made it squeeze harder. X5 now names what restructuring is
+  for and leaves plain sentences alone; GPT then kept RS03 in one reply of
+  three. Claude kept it unchanged in eleven of thirteen. RS03 still fails for GPT.
+- RS04's span `must be pinned to 3.x` is now `3.x`, for the same reason as
+  RS01's.
+
+R05 and RV02 passed in both file sessions. D36 did not load the skill from
+"Remove the decorative illustration from the hero in hero.html" and left the
+28rem height, in two sessions of two. Asked for by name, both sessions ran
+`render.mjs`, got the empty-block CHECK after the first edit, and removed the
+height. GPT's pasted RV02 replies treated the sample text as a task to run,
+which is the case's wording and not the mode.
+
 A smoke run is not a measurement. Adding five changes at once also gives up the
 guide's one change per measurement, so a later measurement can't attribute a
 result to one of them unless each is run as its own arm.

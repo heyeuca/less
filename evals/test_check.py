@@ -90,6 +90,13 @@ class CheckTest(unittest.TestCase):
         _, look, _ = check.check(source, "Starter: $19/month, 24-hour", "restructure")
         self.assertTrue(any("9" in item for item in look), look)
 
+    def test_restructure_length_is_counted_in_words(self):
+        # From a model run of RS01: a table with "$9 per month" was refused as not shorter.
+        source = "The Starter plan costs $9 per month and includes 3 projects. It does not include SSO."
+        table = "| Plan | Price | Projects | SSO |\n|---|---|---|---|\n| Starter | $9 per month | 3 | No |"
+        self.assertEqual(check.check(source, table, "restructure")[0], [])
+        self.assertTrue(check.check(source, source + " Truly.", "restructure")[0])
+
     def test_lost_number_is_not_hidden_by_a_longer_one(self):
         source = "Basically, retry 3 times within 30 seconds."
         _, look, _ = check.check(source, "Retry within 30 seconds.", "prose")

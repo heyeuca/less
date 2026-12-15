@@ -24,13 +24,14 @@ the result.
   uses. Behavior, errors, and public signatures stay. Run the tests before and
   after; where there are none, restructure only what is evidently equivalent
   and name what you left.
-- X5. Keep the original wherever the new version isn't shorter, loses an item
-  from your list, or needs a guess. If that is everywhere, return the input
-  unchanged.
+- X5. Restructure only repetition, scattered order, parallel items, or
+  duplicated code; leave plain sentences alone. Keep the original wherever
+  the new version isn't shorter, loses a listed item, or needs a guess. If
+  that is everywhere, return the input unchanged, with no note.
 
 Add no claims, examples, features, or options. Don't strengthen or weaken a
 claim while rewording it.
 
-Where you can run scripts, run [check.py](../scripts/check.py)
-`--restructure SOURCE RESULT` in place of the plain check: it reports
-numbers, negations, and qualifiers the result no longer has.
+Last step, wherever you can run scripts: run [check.py](../scripts/check.py)
+`--restructure SOURCE RESULT` in place of the plain check, and put back each
+number, negation, or qualifier it reports missing.

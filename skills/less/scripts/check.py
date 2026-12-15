@@ -81,6 +81,10 @@ def tokens(text):
     return TOKEN.findall(text)
 
 
+def words(text):
+    return [t for t in tokens(text) if any(c.isalnum() for c in t)]
+
+
 def quote(text, limit=90):
     text = " ".join(text.split())
     return '"' + (text if len(text) <= limit else text[:limit - 1] + "…") + '"'
@@ -212,8 +216,9 @@ def check_code(source, result):
 
 def check_restructure(source, result):
     fix, check, note = [], [], []
-    if len(result.strip()) >= len(source.strip()):
-        fix.append("The result is not shorter than the source. Keep the original.")
+    # Counted in words: a table's pipes and rules are not length a reader reads.
+    if len(words(result)) >= len(words(source)):
+        fix.append("The result has no fewer words than the source. Keep the original.")
     missing = sorted(set(NUMBER.findall(source)) - set(NUMBER.findall(result)))
     if missing:
         check.append("Numbers the result no longer has: " + ", ".join(missing))

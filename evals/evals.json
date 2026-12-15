@@ -3173,7 +3173,7 @@
         "three libraries, two weeks, same workload"
       ],
       "protected_spans": [
-        "must be pinned to 3.x",
+        "3.x",
         "Redis 6",
         "about 4,000 jobs per second"
       ],
