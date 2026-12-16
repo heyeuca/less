@@ -51,6 +51,15 @@ const twin = small => page(`<main><h1>Title</h1><a href="tel:1" style="padding:1
 expect('two controls with one name are not paired with each other', !(await diff(twin(false), twin(true))).fix.some(l => l.startsWith('Target')));
 const tall = n => page(`<main><h1>Title</h1>${Array.from({ length: n }, (_, i) => `<div class="wrap" style="min-height:${i === n - 1 ? 400 : 0}px"><p>${'Line of copy. '.repeat(i === n - 1 ? 1 : 200)}</p></div>`).join('')}</main>`);
 expect('numbered blocks are not matched when a sibling is gone', !band(await diff(tall(3), tall(2)), 1280));
+// Reducing adds nothing: a word, color, or font the page did not have is reported.
+const made = (found, what) => found.check.some(l => l.startsWith(`${what} the page did not have`));
+const plain = page('<main><h1>Oven Door</h1><p>Bread and pastries.</p><p style="color:#444">Open at 7am.</p></main>');
+const moved = await diff(plain, page('<main><h1>Oven Door</h1><p style="color:#444">Open at 7am. Bread and pastries.</p></main>'));
+expect('moving and merging what is there adds nothing', !made(moved, 'Words') && !made(moved, 'Colors') && !made(moved, 'Fonts'));
+expect('a new word is a CHECK', made(await diff(plain, page('<main><h1>Oven Door</h1><p>Bread and pastries, baked daily.</p></main>')), 'Words'));
+expect('a new color is a CHECK', made(await diff(plain, page('<main><h1 style="color:#b00">Oven Door</h1><p>Bread and pastries.</p></main>')), 'Colors'));
+expect('a new font is a CHECK', made(await diff(plain, page('<main><h1 style="font-family:Georgia">Oven Door</h1><p>Bread and pastries.</p></main>')), 'Fonts'));
+expect('a label that was hidden is not a new word', !made(await diff(page('<main><p hidden>Prices</p><p>Bread $4.</p></main>'), page('<main><h2>Prices</h2><p>Bread $4.</p></main>')), 'Words'));
 await browser.close();
 
 const out = mkdtempSync(tmpdir() + '/less-render-');

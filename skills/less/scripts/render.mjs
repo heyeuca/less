@@ -11,7 +11,8 @@
 //   FIX     a new accessibility violation, a lost focus ring, a target under 24px,
 //           sideways scrolling at 320px, text over content with no opaque fill or blur
 //   CHECK   a control that is gone (fine if you meant to remove it);
-//           a block that is emptier than before (space kept for removed content)
+//           a block that is emptier than before (space kept for removed content);
+//           a word, color, or font the page did not have
 //
 // It measures two widths of one static load. A clean report is not proof the page is right.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -165,7 +166,27 @@ async function measureOne(page, AxeBuilder, load) {
     }
     return out;
   }, MIN_BLOCK);
-  return { axe, nodes, focus, reflow, overlays, blocks };
+  // What the page is made of: its words, colors, and font families. The before page counts hidden
+  // text too, so moving a label out of a closed menu is not an addition.
+  const made = await page.evaluate(() => {
+    const tokens = t => [...new Set((t.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'’.,:-]*/gu) || []).map(w => w.replace(/[.,:'’-]+$/, '')))];
+    // Text nodes are joined with spaces: textContent runs "Filling" and "$180" together.
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let all = document.body.innerText;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!n.parentElement.closest('script,style,noscript,template')) all += ' ' + n.textContent;
+    const labels = [...document.querySelectorAll('[aria-label],[alt],[title]')].map(e => [e.getAttribute('aria-label'), e.getAttribute('alt'), e.getAttribute('title')].join(' ')).join(' ');
+    const colors = new Set(), fonts = new Set();
+    const rgb = v => (v.match(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g) || []).filter(c => !/^rgba\([^)]*,\s*0\)$|\/\s*0\)$/.test(c));
+    for (const e of document.querySelectorAll('body, body *')) {
+      if (!e.checkVisibility()) continue;
+      const s = getComputedStyle(e), own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (own) { rgb(s.color).forEach(c => colors.add(c)); fonts.add(s.fontFamily.split(',')[0].trim().replace(/["']/g, '').toLowerCase()); }
+      rgb(s.backgroundColor + ' ' + s.backgroundImage).forEach(c => colors.add(c));
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none') rgb(s[`border${side}Color`]).forEach(c => colors.add(c));
+    }
+    return { words: tokens(document.body.innerText), allWords: tokens(all + ' ' + labels), colors: [...colors], fonts: [...fonts] };
+  });
+  return { axe, nodes, focus, reflow, overlays, blocks, made };
 }
 
 // load(page) puts the page in place: goto for a target, setContent for a string.
@@ -226,6 +247,17 @@ export function compare(before, after) {
       const y = match(x);
       check.add(`${x.key} is ${x.height}px tall with ${x.empty}px empty (was ${y.empty}px empty) at ${width}px wide`);
     }
+  }
+  // Reducing adds nothing: a word, color, or font the before page did not have at either width.
+  const had = key => new Set(Object.values(before).flatMap(m => m.made?.[key] || []));
+  const now = key => [...new Set(Object.values(after).flatMap(m => m.made?.[key] || []))];
+  if (Object.values(before).every(m => m.made)) {
+    const words = now('words').filter(w => !had('allWords').has(w));
+    if (words.length) check.add(`Words the page did not have: ${words.slice(0, 20).join(', ')}${words.length > 20 ? ', …' : ''}`);
+    const colors = now('colors').filter(c => !had('colors').has(c));
+    if (colors.length) check.add(`Colors the page did not have: ${colors.slice(0, 8).join(' ')}`);
+    const fonts = now('fonts').filter(f => !had('fonts').has(f));
+    if (fonts.length) check.add(`Fonts the page did not have: ${fonts.join(', ')}`);
   }
   return { fix: [...fix], check: [...check] };
 }
