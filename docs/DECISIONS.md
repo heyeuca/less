@@ -259,6 +259,19 @@ still loaded the skill and their mode file after the rewording. The sessions had
 installed and ran on one model, so a session with other skills, or another
 agent, may trigger differently.
 
+A fourth round took RS03 alone (`evals/results/1.0-smoke/round4/`). All ten
+earlier rewrites of RS03 pass `check.py --restructure`: they are shorter and
+keep every number. They followed X3, which told the model to rewrite sentences
+shorter, while X5 told it to leave plain sentences alone. X3 now applies only
+inside what X1 or X2 changed. GPT then returned RS03 unchanged in three replies
+of six, up from one of three; Claude in six of six, and in two file sessions of
+two. RS01, RS02, and RS04 still came back restructured from both models with
+every protected fact (one GPT reply wrote "Annual" with a capital, which the
+case-sensitive span check reports as missing). GPT still merges RS03's two
+sentences half the time, turning "To skip one, add" into "unless the merge
+commit includes". Wording stops here: it is a known GPT limit, seen only in
+pasted prompts, where `check.py` never runs.
+
 A smoke run is not a measurement. Adding five changes at once also gives up the
 guide's one change per measurement, so a later measurement can't attribute a
 result to one of them unless each is run as its own arm.
