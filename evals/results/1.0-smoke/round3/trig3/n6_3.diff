@@ -1,0 +1,62 @@
+diff --git a/notes.md b/notes.md
+index b757889..d397ec1 100644
+--- a/notes.md
++++ b/notes.md
+@@ -1,7 +1,57 @@
+ # Release notes
+ 
++## Summary
++
++This release makes the export job more resilient to transient failures. It also
++includes a database migration, which must be applied before the workers are
++restarted. A proposed move of the export job to the new queue was evaluated and
++deferred.
++
++## Changes
++
++### Export job retries
++
+ The export job now retries twice before failing.
+ 
++- **Before:** a single failed attempt marked the export as failed.
++- **After:** a failed attempt is retried up to two more times, for a maximum of
++  three attempts in total. The job is marked as failed only if all three
++  attempts fail.
++
++**What this means for you:**
++
++- Short-lived problems, such as a brief network interruption or a dependency
++  that is momentarily unavailable, should no longer cause an export to fail on
++  their own.
++- An export that does fail may take longer to report the failure, because the
++  retries run first.
++- Failure alerts and dashboards should now reflect only exports that failed on
++  every attempt. If you track export failure rates, expect the number to drop.
++
++## Considered but deferred
++
++### Moving the export job to the new queue
++
+ We also looked at moving the job to the new queue, but decided to wait.
+ 
++The export job stays on its current queue for this release. Nothing changes in
++how it is scheduled or processed, and no action is needed. The move may be
++revisited in a future release.
++
++## Upgrade instructions
++
+ Upgrade by running `make migrate` before restarting the workers.
++
++1. Deploy the new release.
++2. Run the migration:
++
++   ```sh
++   make migrate
++   ```
++
++3. Confirm that the migration finished without errors.
++4. Restart the workers.
++
++**Order matters:** run the migration *before* restarting the workers. Workers
++started on the new release before the migration has run may fail or behave
++unexpectedly.

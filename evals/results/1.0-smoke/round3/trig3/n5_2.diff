@@ -1,0 +1,541 @@
+diff --git a/todo.html b/todo.html
+new file mode 100644
+index 0000000..7517f2c
+--- /dev/null
++++ b/todo.html
+@@ -0,0 +1,535 @@
++<title>Daybook</title>
++<link rel="preconnect" href="https://fonts.googleapis.com">
++<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
++<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
++<style>
++/* Layout: left rail of views + projects, one working column; the rail folds into a scrolling chip row on phones. */
++:root {
++  --bg: #f2f3f7;
++  --surface: #ffffff;
++  --ink: #161a24;
++  --muted: #5d6476;
++  --line: #dde0e8;
++  --accent: #2f45d1;
++  --accent-soft: #e6e9fb;
++  --mark: #ffe36b;
++  --mark-ink: #161a24;
++  --danger: #b8322a;
++  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
++  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
++  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
++  --radius: 10px;
++}
++@media (prefers-color-scheme: dark) {
++  :root:not([data-theme="light"]) {
++    --bg: #0f1218; --surface: #171b24; --ink: #e8eaf0; --muted: #9aa1b3; --line: #2a303d;
++    --accent: #8f9dff; --accent-soft: #232a4a; --mark: #e2c33a; --mark-ink: #12141a; --danger: #ff8a7f;
++    color-scheme: dark;
++  }
++}
++:root[data-theme="dark"] {
++  --bg: #0f1218; --surface: #171b24; --ink: #e8eaf0; --muted: #9aa1b3; --line: #2a303d;
++  --accent: #8f9dff; --accent-soft: #232a4a; --mark: #e2c33a; --mark-ink: #12141a; --danger: #ff8a7f;
++  color-scheme: dark;
++}
++
++* { box-sizing: border-box; }
++body {
++  background: var(--bg); color: var(--ink);
++  font: 400 15px/1.5 var(--font-body);
++  padding-inline: 16px; padding-block: 0 96px;
++}
++button, input { font: inherit; color: inherit; }
++button { cursor: pointer; }
++:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
++
++.app {
++  max-width: 1040px; margin: 0 auto;
++  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px;
++  padding-top: 40px;
++}
++
++/* Rail */
++.rail { display: flex; flex-direction: column; gap: 28px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 40px); align-self: start; }
++.brand { font: 700 22px/1 var(--font-display); letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
++.brand svg { color: var(--accent); }
++.rail h2 { margin: 0 0 8px; font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
++.nav { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
++.nav button {
++  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
++  padding: 7px 10px; border: 0; border-radius: 8px; background: none; text-align: left;
++}
++.nav button:hover { background: var(--accent-soft); }
++.nav button[aria-current="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
++.nav .count { font: 400 12px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
++.nav .late { color: var(--danger); }
++.empty-projects { color: var(--muted); font-size: 13px; margin: 0; padding-inline: 10px; }
++
++/* Header */
++.head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
++.eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
++.head h1 { margin: 0; font: 700 clamp(34px, 6vw, 52px)/1.02 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
++.head h1 mark { background: linear-gradient(transparent 55%, var(--mark) 55%, var(--mark) 92%, transparent 92%); color: inherit; padding: 0 2px; }
++.progress { display: flex; align-items: center; gap: 14px; font: 400 13px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
++.bar { flex: 1; max-width: 280px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
++.bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s ease; }
++
++/* Quick add */
++.add {
++  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
++  padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 10px;
++  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -12px rgb(30 40 90 / 0.25);
++}
++.add:focus-within { border-color: var(--accent); }
++.add input { flex: 1; min-width: 0; border: 0; background: none; padding: 10px 0; outline: none; font-size: 16px; }
++.add input::placeholder { color: var(--muted); }
++.add button { border: 0; border-radius: 7px; background: var(--accent); color: var(--surface); padding: 9px 16px; font-weight: 600; }
++.parse { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 26px; margin: 10px 2px 0; font-size: 13px; color: var(--muted); }
++.parse kbd, .chip { font: 400 12px/1 var(--font-mono); padding: 4px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
++.parse kbd { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
++
++.banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 20px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: var(--radius); font-size: 13px; color: var(--muted); }
++.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
++
++/* List */
++.groups { display: flex; flex-direction: column; gap: 32px; margin-top: 32px; }
++.group h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; font: 600 15px/1.2 var(--font-display); }
++.group h3 .count { font: 400 12px/1 var(--font-mono); color: var(--muted); }
++.group.overdue h3 { color: var(--danger); }
++.tasks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
++.task { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 4px; border-bottom: 1px solid var(--line); }
++.task.leaving { opacity: 0; transform: translateX(12px); transition: opacity .25s ease, transform .25s ease; }
++
++/* Priority lives in the checkbox ring: heavier ring, higher priority. */
++.check { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--muted); background: none; display: grid; place-items: center; padding: 0; }
++.p1 .check { border: 3px solid var(--accent); }
++.p2 .check { border: 2px solid var(--accent); }
++.check svg { opacity: 0; transition: opacity .15s; }
++.check:hover svg { opacity: .5; }
++.done .check { background: var(--accent); border-color: var(--accent); color: var(--surface); }
++.done .check svg { opacity: 1; }
++
++.body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
++.title { border: 0; background: none; padding: 0; text-align: left; overflow-wrap: anywhere; cursor: text; }
++.done .title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
++.edit { width: 100%; border: 0; border-bottom: 1.5px solid var(--accent); background: none; padding: 0 0 2px; outline: none; }
++.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 12px/1.4 var(--font-mono); color: var(--muted); }
++.meta .late { color: var(--danger); }
++.meta .example { font-style: italic; }
++
++.actions { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
++.task:hover .actions, .task:focus-within .actions { opacity: 1; }
++.actions button { border: 0; background: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--muted); }
++.actions button:hover { background: var(--accent-soft); color: var(--accent); }
++.actions .del:hover { color: var(--danger); }
++@media (hover: none) { .actions { opacity: 1; } }
++
++.empty { padding: 48px 0; text-align: center; color: var(--muted); }
++.empty strong { display: block; margin-bottom: 4px; font: 600 18px/1.3 var(--font-display); color: var(--ink); }
++
++/* Toast */
++.toast {
++  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translateX(-50%);
++  display: flex; align-items: center; gap: 16px; max-width: calc(100% - 32px);
++  padding: 10px 12px 10px 16px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-size: 14px;
++  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.4);
++}
++.toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.toast button { border: 0; background: none; color: var(--mark); font-weight: 600; padding: 4px 6px; }
++
++@media (max-width: 760px) {
++  .app { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; }
++  .rail { position: static; gap: 14px; }
++  .rail h2 { display: none; }
++  .rail-scroll { display: flex; gap: 6px; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; padding-block: 2px; scrollbar-width: none; }
++  .rail section { display: contents; }
++  .nav { flex-direction: row; gap: 6px; }
++  .nav button { white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
++  .empty-projects { display: none; }
++  .add button { padding: 9px 12px; }
++}
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after { transition: none !important; }
++}
++</style>
++
++<div class="app">
++  <aside class="rail">
++    <div class="brand">
++      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>
++      Daybook
++    </div>
++    <div class="rail-scroll">
++      <section>
++        <h2>Views</h2>
++        <ul class="nav" id="views"></ul>
++      </section>
++      <section>
++        <h2>Projects</h2>
++        <ul class="nav" id="projects"></ul>
++      </section>
++    </div>
++  </aside>
++
++  <main>
++    <header class="head">
++      <div class="eyebrow" id="eyebrow"></div>
++      <h1 id="heading"></h1>
++      <div class="progress" id="progress"></div>
++    </header>
++
++    <form class="add" id="add-form" autocomplete="off">
++      <input id="new-task" placeholder="Add a task, e.g. Book dentist fri #home !1" aria-label="New task">
++      <button type="submit">Add</button>
++    </form>
++    <div class="parse" id="parse" aria-live="polite"></div>
++
++    <div class="banner" id="banner" hidden>
++      <span>The tasks below are examples so you can see how Daybook works.</span>
++      <button class="link" id="clear-examples" type="button">Clear examples</button>
++    </div>
++
++    <div class="groups" id="groups"></div>
++  </main>
++</div>
++
++<div class="toast" id="toast" role="status" hidden>
++  <span id="toast-text"></span>
++  <button id="toast-undo" type="button">Undo</button>
++</div>
++
++<script>
++const KEY = "daybook.tasks.v1";
++const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
++const PRIORITY = { "1": 1, "2": 2, "3": 3, high: 1, med: 2, low: 3 };
++const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
++
++const pad = n => String(n).padStart(2, "0");
++const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
++const fromIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
++const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
++const today = () => iso(new Date());
++const diffDays = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 864e5);
++const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
++const uid = () => Math.random().toString(36).slice(2, 10);
++
++function dueLabel(due) {
++  const d = diffDays(today(), due);
++  if (d < 0) return `${-d}d late`;
++  if (d === 0) return "Today";
++  if (d === 1) return "Tomorrow";
++  if (d < 7) return fromIso(due).toLocaleDateString(undefined, { weekday: "short" });
++  return fromIso(due).toLocaleDateString(undefined, { month: "short", day: "numeric" });
++}
++
++function seed() {
++  const t = (title, project, priority, due, done) => ({
++    id: uid(), title, project, priority, due, done: !!done, doneAt: done ? Date.now() : null, created: Date.now(), example: true,
++  });
++  return [
++    t("Send revised quote to Hamada Logistics", "work", 1, addDays(-1)),
++    t("Review Q1 hiring plan", "work", 2, today()),
++    t("Pick up dry cleaning before 7pm", "errands", 3, today()),
++    t("Renew passport photo", "errands", 2, today(), true),
++    t("Water the balcony plants", "home", 3, today(), true),
++    t("Prep slides for Monday standup", "work", 2, addDays(2)),
++    t("Call landlord about the heater", "home", 1, addDays(1)),
++    t("Book flights for the March trip", "home", 3, addDays(9)),
++    t("Learn the basics of sourdough", null, 3, null),
++    t("Sort out the bookshelf", "home", 3, null),
++  ];
++}
++
++function load() {
++  try {
++    const raw = localStorage.getItem(KEY);
++    if (raw) return JSON.parse(raw);
++  } catch (e) {}
++  return seed();
++}
++function save() {
++  try { localStorage.setItem(KEY, JSON.stringify(state.tasks)); } catch (e) {}
++}
++
++const state = { tasks: load(), view: "today", project: null, editing: null };
++
++// Quick-add syntax: #project, !1/!2/!3 (or !high/!med/!low), today, tomorrow, a weekday, "next week".
++function parse(text) {
++  const out = { title: "", project: null, priority: 3, due: undefined };
++  const words = text.trim().split(/\s+/);
++  const keep = [];
++  for (let i = 0; i < words.length; i++) {
++    const w = words[i], lw = w.toLowerCase();
++    let m;
++    if ((m = w.match(/^#([\w-]+)$/))) out.project = m[1].toLowerCase();
++    else if ((m = lw.match(/^!(1|2|3|high|med|low)$/))) out.priority = PRIORITY[m[1]];
++    else if (lw === "today") out.due = today();
++    else if (lw === "tomorrow" || lw === "tmrw") out.due = addDays(1);
++    else if (lw === "next" && words[i + 1]?.toLowerCase() === "week") { out.due = addDays(7); i++; }
++    else if (DAY_NAMES.some(d => d === lw || d.slice(0, 3) === lw)) {
++      const target = DAY_NAMES.findIndex(d => d === lw || d.slice(0, 3) === lw);
++      const ahead = (target - new Date().getDay() + 7) % 7 || 7;
++      out.due = addDays(ahead);
++    } else keep.push(w);
++  }
++  out.title = keep.join(" ");
++  return out;
++}
++
++// What a task added from the current view gets when the text doesn't say otherwise.
++function withDefaults(p) {
++  const r = { ...p };
++  if (r.due === undefined) r.due = state.view === "today" ? today() : state.view === "upcoming" ? addDays(1) : null;
++  if (!r.project && state.project) r.project = state.project;
++  return r;
++}
++
++const isOpen = t => !t.done;
++const inToday = t => isOpen(t) && t.due && t.due <= today();
++const inUpcoming = t => isOpen(t) && t.due && t.due > today();
++const inSomeday = t => isOpen(t) && !t.due;
++const byPriority = (a, b) => a.priority - b.priority || a.created - b.created;
++
++function groups() {
++  const pool = state.tasks.filter(t => !state.project || t.project === state.project);
++  const now = today();
++  if (state.view === "today") {
++    return [
++      { label: "Overdue", cls: "overdue", items: pool.filter(t => inToday(t) && t.due < now).sort(byPriority) },
++      { label: "Today", items: pool.filter(t => inToday(t) && t.due === now).sort(byPriority) },
++      { label: "Cleared today", items: pool.filter(t => t.done && t.doneAt && iso(new Date(t.doneAt)) === now).sort((a, b) => b.doneAt - a.doneAt) },
++    ].filter(g => g.items.length);
++  }
++  if (state.view === "upcoming") {
++    const byDate = {};
++    pool.filter(inUpcoming).forEach(t => (byDate[t.due] ||= []).push(t));
++    return Object.keys(byDate).sort().map(d => ({
++      label: fromIso(d).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
++      items: byDate[d].sort(byPriority),
++    }));
++  }
++  if (state.view === "someday") return [{ label: "No date", items: pool.filter(inSomeday).sort(byPriority) }].filter(g => g.items.length);
++  return [{ label: "Completed", items: pool.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)) }].filter(g => g.items.length);
++}
++
++const VIEWS = [
++  { id: "today", label: "Today", test: inToday },
++  { id: "upcoming", label: "Upcoming", test: inUpcoming },
++  { id: "someday", label: "Someday", test: inSomeday },
++  { id: "done", label: "Done", test: t => t.done },
++];
++
++function renderRail() {
++  const pool = state.tasks.filter(t => !state.project || t.project === state.project);
++  const lateCount = pool.filter(t => inToday(t) && t.due < today()).length;
++  document.getElementById("views").innerHTML = VIEWS.map(v => {
++    const n = pool.filter(v.test).length;
++    const late = v.id === "today" && lateCount ? ` <span class="late">· ${lateCount} late</span>` : "";
++    return `<li><button type="button" data-view="${v.id}" aria-current="${state.view === v.id}">${v.label}<span class="count">${n}${late}</span></button></li>`;
++  }).join("");
++
++  const projects = {};
++  state.tasks.filter(t => isOpen(t) && t.project).forEach(t => { projects[t.project] = (projects[t.project] || 0) + 1; });
++  const names = Object.keys(projects).sort();
++  if (state.project && !names.includes(state.project)) names.push(state.project);
++  document.getElementById("projects").innerHTML =
++    `<li><button type="button" data-project="" aria-current="${!state.project}">All projects</button></li>` +
++    (names.length
++      ? names.map(p => `<li><button type="button" data-project="${esc(p)}" aria-current="${state.project === p}">#${esc(p)}<span class="count">${projects[p] || 0}</span></button></li>`).join("")
++      : `<li><p class="empty-projects">Tag a task with #name to start a project.</p></li>`);
++}
++
++function renderHead() {
++  const scope = state.project ? `#${state.project}` : "";
++  const now = new Date();
++  const eyebrow = document.getElementById("eyebrow");
++  const heading = document.getElementById("heading");
++  const progress = document.getElementById("progress");
++
++  if (state.view === "today") {
++    eyebrow.textContent = [now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }), scope].filter(Boolean).join("  ·  ");
++    heading.innerHTML = "What’s on for <mark>today</mark>";
++    const pool = state.tasks.filter(t => !state.project || t.project === state.project);
++    const left = pool.filter(inToday).length;
++    const cleared = pool.filter(t => t.done && t.doneAt && iso(new Date(t.doneAt)) === today()).length;
++    const total = left + cleared;
++    progress.hidden = false;
++    progress.innerHTML = total
++      ? `<span>${cleared} of ${total} cleared</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}" aria-label="Cleared today"><span style="width:${(cleared / total) * 100}%"></span></div>`
++      : "<span>Nothing due today</span>";
++  } else {
++    const titles = { upcoming: "Coming up", someday: "Someday", done: "Done" };
++    eyebrow.textContent = scope || VIEWS.find(v => v.id === state.view).label;
++    heading.textContent = titles[state.view];
++    progress.hidden = true;
++  }
++}
++
++function taskRow(t) {
++  const meta = [];
++  if (t.due && !t.done) meta.push(`<span class="${t.due < today() ? "late" : ""}">${dueLabel(t.due)}</span>`);
++  if (t.done && t.doneAt) meta.push(`<span>Done ${new Date(t.doneAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>`);
++  if (t.project && !state.project) meta.push(`<span>#${esc(t.project)}</span>`);
++  if (t.priority < 3) meta.push(`<span>P${t.priority}</span>`);
++  if (t.example) meta.push(`<span class="example">example</span>`);
++
++  const title = state.editing === t.id
++    ? `<input class="edit" id="edit-${t.id}" value="${esc(t.title)}" aria-label="Edit task">`
++    : `<button type="button" class="title" data-act="edit" title="Click to edit">${esc(t.title)}</button>`;
++
++  const actions = [];
++  if (!t.done && state.view === "today") actions.push(`<button type="button" data-act="snooze">Tomorrow</button>`);
++  actions.push(`<button type="button" class="del" data-act="delete" aria-label="Delete ${esc(t.title)}">Delete</button>`);
++
++  return `<li class="task p${t.priority} ${t.done ? "done" : ""}" data-id="${t.id}">
++    <button type="button" class="check" data-act="toggle" aria-pressed="${t.done}" aria-label="${t.done ? "Mark not done" : "Complete"}: ${esc(t.title)}">${CHECK_SVG}</button>
++    <div class="body">${title}${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}</div>
++    <div class="actions">${actions.join("")}</div>
++  </li>`;
++}
++
++const EMPTY = {
++  today: ["You’re clear for today", "Add something above, or pull a task in from Upcoming."],
++  upcoming: ["Nothing scheduled", "Add a day to a task, like “fri” or “next week”."],
++  someday: ["No undated tasks", "Tasks without a day land here when you add them from this view."],
++  done: ["Nothing finished yet", "Completed tasks collect here."],
++};
++
++function renderList() {
++  const gs = groups();
++  const el = document.getElementById("groups");
++  if (!gs.length) {
++    const [h, p] = EMPTY[state.view];
++    el.innerHTML = `<div class="empty"><strong>${h}</strong>${p}</div>`;
++  } else {
++    el.innerHTML = gs.map(g => `<section class="group ${g.cls || ""}">
++      <h3>${g.label}<span class="count">${g.items.length}</span></h3>
++      <ul class="tasks">${g.items.map(taskRow).join("")}</ul>
++    </section>`).join("");
++  }
++  document.getElementById("banner").hidden = !state.tasks.some(t => t.example);
++  if (state.editing) {
++    const input = document.getElementById(`edit-${state.editing}`);
++    if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
++  }
++}
++
++function renderParse() {
++  const text = document.getElementById("new-task").value;
++  const el = document.getElementById("parse");
++  if (!text.trim()) {
++    el.innerHTML = `Shortcuts: <kbd>#project</kbd> <kbd>!1</kbd> priority <kbd>tomorrow</kbd> <kbd>fri</kbd> <kbd>next week</kbd>`;
++    return;
++  }
++  const p = withDefaults(parse(text));
++  const chips = [];
++  chips.push(`<span class="chip">${p.due ? dueLabel(p.due) : "No date"}</span>`);
++  if (p.project) chips.push(`<span class="chip">#${esc(p.project)}</span>`);
++  if (p.priority < 3) chips.push(`<span class="chip">P${p.priority}</span>`);
++  el.innerHTML = p.title ? `Adds “${esc(p.title)}” ${chips.join(" ")}` : "Type a task name as well as the shortcuts.";
++}
++
++function render() { renderRail(); renderHead(); renderList(); renderParse(); }
++
++let toastTimer, undoFn;
++function toast(msg, undo) {
++  const el = document.getElementById("toast");
++  document.getElementById("toast-text").textContent = msg;
++  document.getElementById("toast-undo").hidden = !undo;
++  undoFn = undo;
++  el.hidden = false;
++  clearTimeout(toastTimer);
++  toastTimer = setTimeout(() => { el.hidden = true; undoFn = null; }, 5000);
++}
++document.getElementById("toast-undo").addEventListener("click", () => {
++  if (undoFn) undoFn();
++  document.getElementById("toast").hidden = true;
++  undoFn = null;
++});
++
++const find = id => state.tasks.find(t => t.id === id);
++const commit = () => { save(); render(); };
++
++document.getElementById("add-form").addEventListener("submit", e => {
++  e.preventDefault();
++  const input = document.getElementById("new-task");
++  const p = withDefaults(parse(input.value));
++  if (!p.title) return;
++  state.tasks.push({ id: uid(), title: p.title, project: p.project, priority: p.priority, due: p.due, done: false, doneAt: null, created: Date.now() });
++  input.value = "";
++  commit();
++});
++document.getElementById("new-task").addEventListener("input", renderParse);
++
++document.getElementById("clear-examples").addEventListener("click", () => {
++  const removed = state.tasks.filter(t => t.example);
++  state.tasks = state.tasks.filter(t => !t.example);
++  if (state.project && !state.tasks.some(t => t.project === state.project)) state.project = null;
++  commit();
++  toast(`Cleared ${removed.length} example tasks`, () => { state.tasks.push(...removed); commit(); });
++});
++
++document.querySelector(".rail").addEventListener("click", e => {
++  const b = e.target.closest("button");
++  if (!b) return;
++  if (b.dataset.view) state.view = b.dataset.view;
++  if (b.dataset.project !== undefined) state.project = b.dataset.project || null;
++  state.editing = null;
++  render();
++});
++
++document.getElementById("groups").addEventListener("click", e => {
++  const b = e.target.closest("[data-act]");
++  if (!b) return;
++  const row = b.closest(".task");
++  const t = find(row.dataset.id);
++  const act = b.dataset.act;
++
++  if (act === "toggle") {
++    const prev = { done: t.done, doneAt: t.doneAt };
++    t.done = !t.done;
++    t.doneAt = t.done ? Date.now() : null;
++    save();
++    // Completing in Today keeps the row (it moves to "Cleared today"); elsewhere it leaves the view.
++    const stays = state.view === "today" || state.view === "done" && t.done;
++    if (!stays) { row.classList.add("leaving"); setTimeout(render, 220); } else render();
++    toast(t.done ? `Completed “${t.title}”` : `Reopened “${t.title}”`, () => { Object.assign(t, prev); commit(); });
++  } else if (act === "snooze") {
++    const prev = t.due;
++    t.due = addDays(1);
++    commit();
++    toast(`Moved “${t.title}” to tomorrow`, () => { t.due = prev; commit(); });
++  } else if (act === "delete") {
++    const i = state.tasks.indexOf(t);
++    state.tasks.splice(i, 1);
++    commit();
++    toast(`Deleted “${t.title}”`, () => { state.tasks.splice(i, 0, t); commit(); });
++  } else if (act === "edit") {
++    state.editing = t.id;
++    renderList();
++  }
++});
++
++function finishEdit(input, keep) {
++  const t = find(state.editing);
++  state.editing = null;
++  if (t && keep && input.value.trim()) { t.title = input.value.trim(); save(); }
++  render();
++}
++document.getElementById("groups").addEventListener("keydown", e => {
++  if (!e.target.classList.contains("edit")) return;
++  if (e.key === "Enter") finishEdit(e.target, true);
++  if (e.key === "Escape") finishEdit(e.target, false);
++});
++document.getElementById("groups").addEventListener("focusout", e => {
++  if (e.target.classList.contains("edit") && state.editing) finishEdit(e.target, true);
++});
++
++// "n" or "/" jumps to the add field.
++document.addEventListener("keydown", e => {
++  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
++  if (e.key === "n" || e.key === "/") { e.preventDefault(); document.getElementById("new-task").focus(); }
++});
++
++render();
++</script>

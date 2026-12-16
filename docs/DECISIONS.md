@@ -241,6 +241,24 @@ R05 and RV02 passed in both file sessions. D36 did not load the skill from
 height. GPT's pasted RV02 replies treated the sample text as a task to run,
 which is the case's wording and not the mode.
 
+A third round took the D36 trigger gap alone (`evals/results/1.0-smoke/round3/`).
+Three requests that name one element to remove from `hero.html` loaded the
+skill in none of nine sessions and left the 28rem height in all nine, though
+"remove" was already in the description; "looks cluttered" loaded it in three
+of three. The description now says a request covers "even one named UI element
+(its reserved space and styles go too)", and gave up nine words elsewhere
+to stay in budget (1120 of 1120). With that wording the three requests and a held-out one
+("Remove the Popular badge from card.jsx") loaded the skill in twenty of
+twenty sessions and removed the reserve (`min-height`, `pt-12`) in all twenty.
+"Remove the See the menu link" loaded it in five of five and removed only the
+link. Fourteen of the fifteen `hero.html` removals ran `render.mjs measure`
+and `compare`; the JSX one cannot be rendered and never did. Removing an
+unused import, deleting a paragraph, and six requests that remove nothing
+loaded it in none of thirty-six. Two file sessions each of RV01, RS01, and R04
+still loaded the skill and their mode file after the rewording. The sessions had only this plugin
+installed and ran on one model, so a session with other skills, or another
+agent, may trigger differently.
+
 A smoke run is not a measurement. Adding five changes at once also gives up the
 guide's one change per measurement, so a later measurement can't attribute a
 result to one of them unless each is run as its own arm.

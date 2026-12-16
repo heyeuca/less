@@ -1,0 +1,11 @@
+diff --git a/notes.md b/notes.md
+index b757889..8c6f1f7 100644
+--- a/notes.md
++++ b/notes.md
+@@ -2,6 +2,4 @@
+ 
+ The export job now retries twice before failing.
+ 
+-We also looked at moving the job to the new queue, but decided to wait.
+-
+ Upgrade by running `make migrate` before restarting the workers.

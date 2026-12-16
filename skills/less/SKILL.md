@@ -1,6 +1,6 @@
 ---
 name: less
-description: Removes elements without a clear reason to exist from writing, code, and UI code (HTML/CSS, JSX, Tailwind), keeping correctness, needed context, safety, accessibility, and everything the user asked for. Use when the user asks to cut, trim, remove, strip, simplify, tighten, shorten, or declutter something, says it is "too long", "too busy", or "looks cluttered", or asks to clean up AI-written output, list what was cut, restructure something shorter, or remove dead code across a repo. Not for building or adding UI features, accessibility audits, or performance refactors.
+description: Removes elements without a clear reason to exist from writing, code, and UI (HTML/CSS, JSX, Tailwind), keeping correctness, context, safety, accessibility, and what was asked for. Use when asked to cut, trim, remove, strip, simplify, tighten, shorten, or declutter, even one named UI element (its reserved space and styles go too), told it is "too long", "too busy", or "cluttered", or asked to clean up AI-written output, list what was cut, restructure something shorter, or remove dead code across a repo. Not for adding UI features, accessibility audits, or performance refactors.
 license: MIT
 ---
 
