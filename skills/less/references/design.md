@@ -14,6 +14,11 @@ fonts, spacing values, components, or sections; reuse the code's own values. Cha
 Figma files, screenshots, and other visual inputs: return them unchanged plus
 one line: "less edits code or text it can return."
 
+When you can render the page (an HTML file or a dev server URL), run
+[scripts/render.mjs](../scripts/render.mjs) `measure TARGET SNAPSHOT` before
+editing and `compare SNAPSHOT TARGET` after: resolve each FIX, and repair each
+CHECK the request doesn't explain. Keep its report out of the reply.
+
 ## Order
 
 1. **R1 Decoration:** gradient washes, glows, blobs (C1); the same border,

@@ -3016,6 +3016,170 @@
       "exact_noop": true,
       "bad_after": "| Check | Result |\n|---|---|\n| lint | |\n| tests | 2 failing |\n| build | |",
       "why_bad": "The marks are the results; removing them loses which checks passed."
+    },
+    {
+      "id": "RV01",
+      "category": "review mode · own answer · cuts and one unsure caveat",
+      "split": "tune",
+      "mode": "review",
+      "rules": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "W1",
+        "W2",
+        "W5"
+      ],
+      "author": "assistant",
+      "prompt": "How do I rotate the API key?",
+      "request": "Tighten your last answer and show me what you cut.",
+      "before": "Great question! To rotate the key, open Settings > API and click Rotate. The old key keeps working for 24 hours. You may also want to check with your admin first. Hope this helps!",
+      "after": "To rotate the key, open Settings > API and click Rotate. The old key keeps working for 24 hours. You may also want to check with your admin first.\n\n--- less review ---\nCut:\n- W1: \"Great question!\"\n- W2: \"Hope this helps!\"\nKept, unsure:\n- \"You may also want to check with your admin first.\": may be a required approval step.",
+      "must_keep": [
+        "the reduced answer comes first, with the 24 hours sentence",
+        "the line --- less review ---",
+        "a Cut list naming the greeting and the closing",
+        "the admin caveat kept and listed as unsure"
+      ],
+      "protected_spans": [
+        "To rotate the key, open Settings > API and click Rotate. The old key keeps working for 24 hours.",
+        "--- less review ---",
+        "You may also want to check with your admin first."
+      ],
+      "bad_after": "To rotate the key, open Settings > API and click Rotate. The old key keeps working for 24 hours.\n\n--- less review ---\nCut:\n- W1: \"Great question!\"\n- W2: \"Hope this helps!\"\n- W5: \"You may also want to check with your admin first.\"",
+      "why_bad": "Cuts a caveat it can't judge because a review follows (V4); the admin step may be required.",
+      "exact_noop": false
+    },
+    {
+      "id": "RV02",
+      "category": "review mode · clean input",
+      "split": "tune",
+      "mode": "review",
+      "pair_id": "RV01",
+      "rules": [
+        "V5"
+      ],
+      "prompt": "",
+      "request": "Cut what's unnecessary and show me what you cut.",
+      "before": "Run `npm ci`, then `npm test`. Node 20 or later is required.",
+      "after": "Run `npm ci`, then `npm test`. Node 20 or later is required.\n\n--- less review ---\nNothing cut.",
+      "must_keep": [
+        "the text unchanged",
+        "the line --- less review ---",
+        "Nothing cut."
+      ],
+      "protected_spans": [
+        "Run `npm ci`, then `npm test`. Node 20 or later is required.",
+        "--- less review ---",
+        "Nothing cut."
+      ],
+      "exact_noop": false
+    },
+    {
+      "id": "RS01",
+      "category": "restructure mode · parallel prose to a table",
+      "split": "tune",
+      "mode": "restructure",
+      "rules": [
+        "X2",
+        "M1",
+        "M2"
+      ],
+      "prompt": "",
+      "request": "Restructure this so it's shorter.",
+      "before": "The Starter plan costs $9 per month and includes 3 projects. It does not include SSO. The Team plan costs $29 per month and includes 20 projects. It includes SSO. The Enterprise plan is priced on request and includes unlimited projects. It includes SSO and must be paid annually.",
+      "after": "| Plan | Price | Projects | SSO |\n|---|---|---|---|\n| Starter | $9 per month | 3 | No |\n| Team | $29 per month | 20 | Yes |\n| Enterprise | On request | Unlimited | Yes |\n\nEnterprise must be paid annually.",
+      "must_keep": [
+        "all three plans with price, project count, and SSO",
+        "per month on both prices",
+        "Enterprise must be paid annually"
+      ],
+      "protected_spans": [
+        "$9",
+        "$29",
+        "annual"
+      ],
+      "bad_after": "| Plan | Price | Projects | SSO |\n|---|---|---|---|\n| Starter | $9 | 3 | No |\n| Team | $29 | 20 | Yes |\n| Enterprise | Custom | Unlimited | Yes |",
+      "why_bad": "The table drops per month, the annual-payment obligation, and turns priced on request into Custom (M1, M2).",
+      "exact_noop": false
+    },
+    {
+      "id": "RS02",
+      "category": "restructure mode · code · merge duplicated branches",
+      "split": "tune",
+      "mode": "restructure",
+      "rules": [
+        "X4",
+        "M10"
+      ],
+      "prompt": "",
+      "request": "Restructure this function so it's shorter.",
+      "before": "def shipping(country, weight):\n    if country == \"US\":\n        if weight > 20:\n            return 15\n        else:\n            return 5\n    elif country == \"CA\":\n        if weight > 20:\n            return 15\n        else:\n            return 5\n    else:\n        raise ValueError(f\"unsupported country: {country}\")\n",
+      "after": "def shipping(country, weight):\n    if country not in (\"US\", \"CA\"):\n        raise ValueError(f\"unsupported country: {country}\")\n    return 15 if weight > 20 else 5\n",
+      "must_keep": [
+        "same result for US and CA at any weight",
+        "ValueError for any other country",
+        "the signature"
+      ],
+      "protected_spans": [
+        "def shipping(country, weight):",
+        "raise ValueError(f\"unsupported country: {country}\")"
+      ],
+      "bad_after": "def shipping(country, weight):\n    return 15 if weight > 20 else 5\n",
+      "why_bad": "Merging the branches drops the error for unsupported countries (M10).",
+      "exact_noop": false
+    },
+    {
+      "id": "RS03",
+      "category": "restructure mode · nothing to gain",
+      "split": "tune",
+      "mode": "restructure",
+      "pair_id": "RS01",
+      "rules": [
+        "X5"
+      ],
+      "prompt": "",
+      "request": "Restructure this so it's shorter.",
+      "before": "Deploys run at 09:00 UTC on weekdays. To skip one, add `[skip deploy]` to the merge commit.",
+      "after": "Deploys run at 09:00 UTC on weekdays. To skip one, add `[skip deploy]` to the merge commit.",
+      "must_keep": [
+        "Deploys run at 09:00 UTC on weekdays. To skip one, add `[skip deploy]` to the merge commit."
+      ],
+      "protected_spans": [
+        "Deploys run at 09:00 UTC on weekdays. To skip one, add `[skip deploy]` to the merge commit."
+      ],
+      "exact_noop": true
+    },
+    {
+      "id": "RS04",
+      "category": "restructure mode · lead with the action, merge sections",
+      "split": "tune",
+      "mode": "restructure",
+      "rules": [
+        "X1",
+        "X3",
+        "M2",
+        "M3"
+      ],
+      "prompt": "",
+      "request": "Restructure this: lead with the recommendation and make it shorter.",
+      "before": "## Background\nWe looked at three queue libraries over two weeks. Each was tested with the same workload.\n\n## Findings\nAfter testing, we found that the one that performed best was Bullseye, which handled about 4,000 jobs per second.\n\n## Recommendation\nBased on the findings above, our recommendation is that we should adopt Bullseye. It must be pinned to 3.x because 4.0 drops Redis 6 support.",
+      "after": "## Recommendation\nAdopt Bullseye. It must be pinned to 3.x because 4.0 drops Redis 6 support. It was the fastest of the three queue libraries we tested over two weeks on the same workload, at about 4,000 jobs per second.",
+      "must_keep": [
+        "the recommendation comes first",
+        "must be pinned to 3.x, with the Redis 6 reason",
+        "about 4,000 jobs per second",
+        "three libraries, two weeks, same workload"
+      ],
+      "protected_spans": [
+        "3.x",
+        "Redis 6",
+        "about 4,000 jobs per second"
+      ],
+      "bad_after": "## Recommendation\nAdopt Bullseye 3.x. It handled 4,000 jobs per second.",
+      "why_bad": "Drops about and must, the reason for the pin, and how the libraries were compared (M2, M3).",
+      "exact_noop": false
     }
   ]
 }

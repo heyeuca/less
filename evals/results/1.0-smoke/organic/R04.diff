@@ -1,0 +1,12 @@
+diff --git a/app/util.py b/app/util.py
+index de389cf..63b2462 100644
+--- a/app/util.py
++++ b/app/util.py
+@@ -3,7 +3,3 @@ import re
+ 
+ def slug(name):
+     return re.sub(r"\s+", "-", name.strip().lower())
+-
+-
+-def old_slug(name):
+-    return name.lower().replace(" ", "_")

@@ -1,0 +1,23 @@
+diff --git a/report/export.py b/report/export.py
+index d77cad9..596006a 100644
+--- a/report/export.py
++++ b/report/export.py
+@@ -1,5 +1,3 @@
+-def export_csv(rows, sep=",", legacy=False):
++def export_csv(rows, sep=","):
+     lines = [sep.join(str(cell) for cell in row) for row in rows]
+-    if legacy:
+-        lines.insert(0, "# export v1")
+     return "\n".join(lines)
+diff --git a/report/jobs.py b/report/jobs.py
+index b3bc099..c5c0931 100644
+--- a/report/jobs.py
++++ b/report/jobs.py
+@@ -3,7 +3,3 @@ from .export import export_csv
+ 
+ def nightly(rows):
+     return export_csv(rows, sep=";")
+-
+-
+-def old_nightly(rows):
+-    return export_csv(rows, legacy=True)

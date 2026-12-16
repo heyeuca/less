@@ -1,0 +1,11 @@
+diff --git a/plans.md b/plans.md
+index fcde7a2..2344c71 100644
+--- a/plans.md
++++ b/plans.md
+@@ -1 +1,5 @@
+-The Starter plan costs $9 per month and includes 3 projects. It does not include SSO. The Team plan costs $29 per month and includes 20 projects. It includes SSO. The Enterprise plan is priced on request and includes unlimited projects. It includes SSO and must be paid annually.
++| Plan | Price | Projects | SSO |
++|---|---|---|---|
++| Starter | $9/month | 3 | No |
++| Team | $29/month | 20 | Yes |
++| Enterprise | On request; must be paid annually | Unlimited | Yes |

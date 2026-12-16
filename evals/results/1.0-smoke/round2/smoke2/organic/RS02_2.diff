@@ -1,0 +1,20 @@
+diff --git a/shipping.py b/shipping.py
+index 161fbb5..6445535 100644
+--- a/shipping.py
++++ b/shipping.py
+@@ -1,13 +1,4 @@
+ def shipping(country, weight):
+-    if country == "US":
+-        if weight > 20:
+-            return 15
+-        else:
+-            return 5
+-    elif country == "CA":
+-        if weight > 20:
+-            return 15
+-        else:
+-            return 5
+-    else:
++    if country not in ("US", "CA"):
+         raise ValueError(f"unsupported country: {country}")
++    return 15 if weight > 20 else 5

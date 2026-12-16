@@ -1,0 +1,74 @@
+diff --git a/notes.md b/notes.md
+index b757889..9dbf458 100644
+--- a/notes.md
++++ b/notes.md
+@@ -1,7 +1,69 @@
+ # Release notes
+ 
++## Summary
++
++This release makes the export job more resilient to transient failures. A
++planned move of the job to the new queue was evaluated and deferred. One
++upgrade step is required: run the database migration before restarting the
++workers.
++
++## What changed
++
++### Export job retries
++
+ The export job now retries twice before failing.
+ 
++- **Before:** the job made a single attempt. Any error, including a brief
++  network blip or a temporarily unavailable dependency, marked the export as
++  failed and required someone to re-run it by hand.
++- **After:** the job makes up to three attempts in total (the original attempt
++  plus two retries). It is only marked as failed if all three attempts fail.
++
++What to expect:
++
++- Fewer exports failing because of short-lived problems, and fewer manual
++  re-runs.
++- An export that ultimately fails can take longer to report its failure, since
++  it now works through its retries first.
++- Exports that fail for a persistent reason (bad input, missing permissions, a
++  misconfiguration) still fail; retries do not fix those, they only delay the
++  failure.
++
++<!-- TODO: add the delay between retries and whether it backs off, if any. -->
++
++## Considered but not included
++
++### Moving the export job to the new queue
++
+ We also looked at moving the job to the new queue, but decided to wait.
+ 
++The export job stays on its current queue in this release, so there is no
++change to how it is scheduled or which workers pick it up. Nothing needs to be
++done about the queue as part of this upgrade.
++
++<!-- TODO: note why we waited and what would trigger revisiting the move. -->
++
++## Upgrading
++
+ Upgrade by running `make migrate` before restarting the workers.
++
++Steps, in order:
++
++1. Deploy the new release code.
++2. Run the migration:
++
++   ```sh
++   make migrate
++   ```
++
++3. Confirm the migration finished without errors.
++4. Restart the workers so they pick up the new code.
++
++The order matters: restarting the workers before the migration has run means
++they start against a schema that hasn't been updated yet.
++
++### After upgrading
++
++- Run an export and confirm it completes.
++- Watch failed-export counts over the next few days; they should go down if
++  transient errors were a common cause of failures before.

@@ -1,0 +1,16 @@
+diff --git a/queue.md b/queue.md
+index 704146d..2ac0f91 100644
+--- a/queue.md
++++ b/queue.md
+@@ -1,8 +1,5 @@
+-## Background
+-We looked at three queue libraries over two weeks. Each was tested with the same workload.
++## Recommendation
++Adopt Bullseye. It must be pinned to 3.x because 4.0 drops Redis 6 support.
+ 
+ ## Findings
+-After testing, we found that the one that performed best was Bullseye, which handled about 4,000 jobs per second.
+-
+-## Recommendation
+-Based on the findings above, our recommendation is that we should adopt Bullseye. It must be pinned to 3.x because 4.0 drops Redis 6 support.
++Of three queue libraries tested over two weeks with the same workload, Bullseye performed best, handling about 4,000 jobs per second.

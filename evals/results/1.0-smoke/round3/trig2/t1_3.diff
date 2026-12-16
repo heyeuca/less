@@ -1,0 +1,7 @@
+diff --git a/hero.html b/hero.html
+index 6310d04..b90306f 100644
+--- a/hero.html
++++ b/hero.html
+@@ -1 +1 @@
+-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hero</title><style>body{margin:0;font-family:system-ui,sans-serif;color:#111;background:#fff}main{padding:1rem}h1{margin:0 0 .5rem;font-size:2rem}p{margin:0 0 1rem}.hero{display:flex;gap:2rem;align-items:center;min-height:28rem;padding:2rem 0}.hero-text{flex:1}.hero-art{flex:1;align-self:stretch;border-radius:24px;background:radial-gradient(circle at 30% 30%,#fde68a,#fed7aa)}</style></head><body><main><section class="hero"><div class="hero-text"><h1>Oven Door</h1><p>Bread and pastries, Tuesday to Sunday, 7am to 3pm.</p><a href="#menu">See the menu</a></div><div class="hero-art" aria-hidden="true"></div></section></main></body></html>
++<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hero</title><style>body{margin:0;font-family:system-ui,sans-serif;color:#111;background:#fff}main{padding:1rem}h1{margin:0 0 .5rem;font-size:2rem}p{margin:0 0 1rem}.hero{padding:2rem 0}</style></head><body><main><section class="hero"><div class="hero-text"><h1>Oven Door</h1><p>Bread and pastries, Tuesday to Sunday, 7am to 3pm.</p><a href="#menu">See the menu</a></div></section></main></body></html>

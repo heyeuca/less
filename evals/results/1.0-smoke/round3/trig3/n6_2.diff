@@ -1,0 +1,64 @@
+diff --git a/notes.md b/notes.md
+index b757889..2d2b5cc 100644
+--- a/notes.md
++++ b/notes.md
+@@ -1,7 +1,59 @@
+ # Release notes
+ 
++## Summary
++
++This release makes the export job more resilient to transient failures. No
++new features are added, and the job's output format is unchanged.
++
++## Changes
++
++### Export job retries before failing
++
+ The export job now retries twice before failing.
+ 
++- **Before:** a single error (for example, a dropped connection or a brief
++  timeout) failed the whole export immediately.
++- **After:** the job makes up to three attempts in total: the original run plus
++  two retries. It is marked as failed only if all three attempts fail.
++- **What you'll notice:** fewer failed exports caused by short-lived problems.
++  An export that does fail may take longer to report the failure, because the
++  retries run first.
++- **Logging:** <!-- TODO: say whether each retry is logged, and where -->
++
++> **Note:** Retries help with transient errors only. Persistent problems, such
++> as bad input data or missing permissions, still fail. They now fail after
++> three attempts instead of one.
++
++## Considered but deferred
++
++### Moving the export job to the new queue
++
+ We also looked at moving the job to the new queue, but decided to wait.
+ 
++- **Why we waited:** <!-- TODO: add the reason (e.g. queue maturity, risk, timing) -->
++- **Current state:** the export job stays on its existing queue, so nothing
++  changes in this release for queue configuration or monitoring.
++- **Next steps:** we will revisit the move in a future release.
++  <!-- TODO: link the tracking issue if one exists -->
++
++## Upgrade instructions
++
+ Upgrade by running `make migrate` before restarting the workers.
++
++1. Deploy the new release code.
++2. Run the migrations:
++
++   ```sh
++   make migrate
++   ```
++
++3. Confirm the migration finished without errors.
++4. Restart the workers so they pick up the new code.
++
++**Order matters:** run `make migrate` *before* restarting the workers. If the
++workers restart first, they may run against a database schema that hasn't been
++updated yet.
++
++## Known issues
++
++<!-- TODO: list any known issues, or remove this section -->

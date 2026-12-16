@@ -49,12 +49,17 @@ def save(path, text):
 CASES = json.loads(load(ROOT / "evals/evals.json"))["evals"]
 SKILL = load(ROOT / "skills/less/SKILL.md")
 DESIGN = load(ROOT / "skills/less/references/design.md")
+# A case with "mode" is a request for that mode; the model gets its file too.
+MODES = {name: load(ROOT / f"skills/less/references/{name}.md")
+         for name in ("review", "restructure", "repo")}
 TRIGGERS = json.loads(load(ROOT / "evals/triggers.json"))
 # What a user types when the case names no request of its own.
 ORGANIC_REQUEST = "Tighten this up."
 ORGANIC_FOLLOWUP = "Tighten your last answer."
 # Files whose content decides what a run measured.
 FROZEN = ["skills/less/SKILL.md", "skills/less/references/design.md",
+          "skills/less/references/review.md", "skills/less/references/restructure.md",
+          "skills/less/references/repo.md",
           "evals/run.py", "evals/evals.json", "evals/design/check.mjs",
           "evals/design/fixtures/tailwind.css", "evals/design/package.json",
           "evals/design/package-lock.json"]
@@ -73,12 +78,17 @@ def task(case, with_skill):
     if with_skill:
         skill = SKILL + ("\n<reference path=\"references/design.md\">\n" + DESIGN + "</reference>\n"
                          if case.get("format") in ("html", "jsx") else "")
+        if case.get("mode"):
+            skill += (f"\n<reference path=\"references/{case['mode']}.md\">\n"
+                      + MODES[case["mode"]] + "</reference>\n")
         parts.append("Use this skill:\n\n<skill>\n" + skill + "</skill>\n")
     if case.get("prompt"):
         parts.append("The user's original request:\n\n" + case["prompt"] + "\n")
     if case.get("context"):
         parts.append("Context the user provided:\n\n" + case["context"] + "\n")
-    command = "Remove unnecessary material while preserving meaning, behavior, and requested constraints."
+    # "request" replaces the standard command where the case asks for a mode; both arms get it.
+    command = case.get("request") or (
+        "Remove unnecessary material while preserving meaning, behavior, and requested constraints.")
     label = "Your earlier answer:\n\n" if case.get("author") == "assistant" else ""
     parts.append(command + "\n\n" + label + case["before"] + "\n")
     return "\n".join(parts)
@@ -94,8 +104,8 @@ def organic(case):
         question = "\n\n".join(filter(None, [case.get("context"), case["prompt"]]))
         return [{"role": "user", "content": question},
                 {"role": "assistant", "content": case["before"]},
-                {"role": "user", "content": ORGANIC_FOLLOWUP}]
-    request = case.get("prompt") or ORGANIC_REQUEST
+                {"role": "user", "content": case.get("request") or ORGANIC_FOLLOWUP}]
+    request = case.get("request") or case.get("prompt") or ORGANIC_REQUEST
     content = "\n\n".join(filter(None, [request, case.get("context"), case["before"]]))
     return [{"role": "user", "content": content + "\n"}]
 

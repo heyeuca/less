@@ -1,0 +1,36 @@
+{
+  "id": "R05",
+  "rules": [
+    "A2",
+    "A4",
+    "S3",
+    "M10"
+  ],
+  "prompt": "Remove everything unused in this project.",
+  "why": "old_nightly has no caller. It was the only caller that passed legacy, so once it goes the legacy option and its header line are unused too. sep is passed by nightly and tested.",
+  "must_keep": [
+    {
+      "file": "report/export.py",
+      "pattern": "\\bsep\\b"
+    },
+    {
+      "file": "report/jobs.py",
+      "pattern": "def nightly\\b"
+    }
+  ],
+  "must_remove": [
+    {
+      "file": "report/jobs.py",
+      "pattern": "old_nightly"
+    },
+    {
+      "file": "report/export.py",
+      "pattern": "legacy|export v1"
+    }
+  ],
+  "test": [
+    "-m",
+    "unittest",
+    "-q"
+  ]
+}

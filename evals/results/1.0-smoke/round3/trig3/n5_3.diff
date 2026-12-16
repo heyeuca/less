@@ -1,0 +1,188 @@
+diff --git a/todo.html b/todo.html
+new file mode 100644
+index 0000000..bd88940
+--- /dev/null
++++ b/todo.html
+@@ -0,0 +1,182 @@
++<!doctype html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width,initial-scale=1">
++<title>Todo</title>
++<style>
++:root{--bg:#f7f7f5;--card:#fff;--text:#111;--muted:#6b6b6b;--line:#e6e4df;--accent:#d97706;--accent-soft:#fef3c7;--danger:#b91c1c}
++@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--text:#f1f0ec;--muted:#9a9890;--line:#2f2e2b;--accent:#f59e0b;--accent-soft:#3a2a0a;--danger:#f87171}}
++*{box-sizing:border-box}
++body{margin:0;font-family:system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.4}
++main{max-width:36rem;margin:0 auto;padding:3rem 1rem}
++h1{margin:0 0 .25rem;font-size:2rem}
++.sub{margin:0 0 1.5rem;color:var(--muted)}
++.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
++form{display:flex;gap:.5rem;padding:.75rem;border-bottom:1px solid var(--line)}
++input[type=text]{flex:1;min-width:0;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem}
++input[type=text]:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
++button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:8px}
++button:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
++.add{background:var(--accent);color:#fff;padding:.6rem 1rem;font-weight:600}
++ul{list-style:none;margin:0;padding:0}
++li{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
++li:last-child{border-bottom:0}
++input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--accent);flex:none}
++.label{flex:1;min-width:0;overflow-wrap:anywhere;cursor:text}
++li.done .label{color:var(--muted);text-decoration:line-through}
++li .edit{flex:1;padding:.3rem .5rem}
++.del{color:var(--muted);padding:.25rem .5rem;opacity:0}
++li:hover .del,.del:focus-visible{opacity:1}
++@media (hover:none){.del{opacity:1}}
++.del:hover{color:var(--danger)}
++.empty{padding:2rem 1rem;text-align:center;color:var(--muted)}
++footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.6rem .9rem;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted)}
++.filters{display:flex;gap:.25rem}
++.filters button{padding:.25rem .6rem}
++.filters button[aria-pressed=true]{background:var(--accent-soft);color:var(--text);font-weight:600}
++.clear:hover{color:var(--text)}
++.hint{margin-top:1rem;font-size:.8rem;color:var(--muted);text-align:center}
++</style>
++</head>
++<body>
++<main>
++  <h1>Todo</h1>
++  <p class="sub" id="date"></p>
++  <section class="card">
++    <form id="new">
++      <input id="title" type="text" aria-label="New task" placeholder="What needs doing?" autocomplete="off" autofocus>
++      <button class="add" type="submit">Add</button>
++    </form>
++    <ul id="list" aria-live="polite"></ul>
++    <footer id="footer">
++      <span id="count"></span>
++      <div class="filters" role="group" aria-label="Filter tasks">
++        <button type="button" data-filter="all">All</button>
++        <button type="button" data-filter="active">Active</button>
++        <button type="button" data-filter="done">Done</button>
++      </div>
++      <button type="button" class="clear" id="clear">Clear done</button>
++    </footer>
++  </section>
++  <p class="hint">Double-click a task to edit it.</p>
++</main>
++<script>
++const KEY = "todos";
++const $ = (id) => document.getElementById(id);
++let filter = "all";
++let todos = load();
++
++function load() {
++  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
++}
++
++function save() {
++  try { localStorage.setItem(KEY, JSON.stringify(todos)); } catch {}
++}
++
++function update(fn) {
++  fn();
++  save();
++  render();
++}
++
++function visible() {
++  if (filter === "active") return todos.filter((t) => !t.done);
++  if (filter === "done") return todos.filter((t) => t.done);
++  return todos;
++}
++
++function render() {
++  const list = $("list");
++  list.replaceChildren();
++  for (const todo of visible()) list.append(item(todo));
++
++  if (!list.children.length) {
++    const empty = document.createElement("li");
++    empty.className = "empty";
++    empty.textContent = todos.length ? "Nothing here." : "No tasks yet. Add one above.";
++    list.append(empty);
++  }
++
++  const left = todos.filter((t) => !t.done).length;
++  $("count").textContent = `${left} ${left === 1 ? "task" : "tasks"} left`;
++  $("footer").hidden = !todos.length;
++  $("clear").hidden = !todos.some((t) => t.done);
++  for (const b of document.querySelectorAll("[data-filter]")) {
++    b.setAttribute("aria-pressed", b.dataset.filter === filter);
++  }
++}
++
++function item(todo) {
++  const li = document.createElement("li");
++  li.classList.toggle("done", todo.done);
++
++  const check = document.createElement("input");
++  check.type = "checkbox";
++  check.checked = todo.done;
++  check.setAttribute("aria-label", `Mark "${todo.title}" as done`);
++  check.onchange = () => update(() => (todo.done = check.checked));
++
++  const label = document.createElement("span");
++  label.className = "label";
++  label.textContent = todo.title;
++  label.ondblclick = () => edit(li, label, todo);
++
++  const del = document.createElement("button");
++  del.className = "del";
++  del.type = "button";
++  del.textContent = "✕";
++  del.setAttribute("aria-label", `Delete "${todo.title}"`);
++  del.onclick = () => update(() => (todos = todos.filter((t) => t !== todo)));
++
++  li.append(check, label, del);
++  return li;
++}
++
++function edit(li, label, todo) {
++  const input = document.createElement("input");
++  input.type = "text";
++  input.className = "edit";
++  input.value = todo.title;
++  label.replaceWith(input);
++  input.focus();
++  input.select();
++
++  let finished = false;
++  const finish = (commit) => {
++    if (finished) return;
++    finished = true;
++    const title = input.value.trim();
++    if (!commit) return render();
++    update(() => {
++      if (title) todo.title = title;
++      else todos = todos.filter((t) => t !== todo);
++    });
++  };
++  input.onblur = () => finish(true);
++  input.onkeydown = (e) => {
++    if (e.key === "Enter") finish(true);
++    if (e.key === "Escape") finish(false);
++  };
++}
++
++$("new").onsubmit = (e) => {
++  e.preventDefault();
++  const title = $("title").value.trim();
++  if (!title) return;
++  update(() => todos.push({ id: crypto.randomUUID(), title, done: false }));
++  $("title").value = "";
++};
++
++$("clear").onclick = () => update(() => (todos = todos.filter((t) => !t.done)));
++
++for (const b of document.querySelectorAll("[data-filter]")) {
++  b.onclick = () => { filter = b.dataset.filter; render(); };
++}
++
++$("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
++render();
++</script>
++</body>
++</html>
