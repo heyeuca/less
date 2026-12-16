@@ -83,7 +83,8 @@ GPT run stopped when the codex workspace ran out of credits, with dental
 unchanged, so it is not recorded.
 
 P5 then gained a sentence: a much smaller block joins its neighbour instead
-of sitting beside it. One Claude run per page on that text, not judged: the
+of sitting beside it. One Claude run per page on that text (`p5/`) came first on all four pages with
+a Sonnet judge, against the original, arm A and arm B: the
 dental address card is gone and its row is no longer reported; yoga's Visit
 section is still reported as newly empty. The bakery hours card was reported
 as running past its container at 320px, which was wrong: the card is tilted
