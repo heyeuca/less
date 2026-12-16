@@ -85,8 +85,11 @@ unchanged, so it is not recorded.
 P5 then gained a sentence: a much smaller block joins its neighbour instead
 of sitting beside it. One Claude run per page on that text, not judged: the
 dental address card is gone and its row is no longer reported; yoga's Visit
-section is still reported as newly empty, and the bakery hours card runs past
-its container at 320px.
+section is still reported as newly empty. The bakery hours card was reported
+as running past its container at 320px, which was wrong: the card is tilted
+one degree and measures 2px wider than it is laid out. `render.mjs` now skips
+transformed boxes and reports a real overrun as FIX; of all recorded results
+only GPT's dental row is reported.
 
 What the runs do not show:
 

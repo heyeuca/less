@@ -93,7 +93,9 @@ async function measureOne(page, AxeBuilder, load) {
     const out = new Set();
     for (const e of document.querySelectorAll('body *')) {
       const p = e.parentElement;
-      if (p === document.body || !e.checkVisibility() || !/^(static|relative)$/.test(getComputedStyle(e).position)) continue;
+      const es = getComputedStyle(e);
+      // A rotated box measures wider than it is laid out.
+      if (p === document.body || !e.checkVisibility() || !/^(static|relative)$/.test(es.position) || es.transform !== 'none') continue;
       const ps = getComputedStyle(p);
       if (ps.overflowX !== 'visible' || ps.display === 'inline') continue;
       const box = e.getBoundingClientRect();
@@ -261,7 +263,7 @@ export function compare(before, after) {
       const y = match(x);
       check.add(`${x.key} is ${x.height}px tall with ${x.empty}px empty (was ${y.empty}px empty) at ${width}px wide`);
     }
-    if (b.spill && a.spill) for (const key of a.spill) if (!b.spill.includes(key)) check.add(`${key} now runs past its container at ${width}px wide`);
+    if (b.spill && a.spill) for (const key of a.spill) if (!b.spill.includes(key)) fix.add(`${key} now runs past its container at ${width}px wide`);
   }
   // Reducing adds nothing: a word, color, or font the before page did not have at either width.
   const had = key => new Set(Object.values(before).flatMap(m => m.made?.[key] || []));

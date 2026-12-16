@@ -53,9 +53,11 @@ expect('two controls with one name are not paired with each other', !(await diff
 const tall = n => page(`<main><h1>Title</h1>${Array.from({ length: n }, (_, i) => `<div class="wrap" style="min-height:${i === n - 1 ? 400 : 0}px"><p>${'Line of copy. '.repeat(i === n - 1 ? 1 : 200)}</p></div>`).join('')}</main>`);
 expect('numbered blocks are not matched when a sibling is gone', !band(await diff(tall(3), tall(2)), 1280));
 const row = (wide) => page(`<main><h1>Prices</h1><div class="grid" style="display:flex;gap:8px;width:600px">${[1, 2, 3].map(i => `<div class="card" style="flex:0 0 ${wide}px">Item ${i}</div>`).join('')}</div></main>`);
-const past = found => found.check.some(l => l.includes('now runs past its container'));
-expect('a row squeezed past its container is a CHECK', past(await diff(row(150), row(260))));
+const past = found => found.fix.some(l => l.includes('now runs past its container'));
+expect('a row squeezed past its container is a FIX', past(await diff(row(150), row(260))));
 expect('a row that fits is not', !past(await diff(row(150), row(180))));
+const tilt = deg => page(`<main><h1>Hours</h1><div class="grid" style="width:300px"><div class="card" style="transform:rotate(${deg}deg)">Open 7am to 3pm</div></div></main>`);
+expect('a tilted card that fits is not', !past(await diff(tilt(0), tilt(1))));
 // Reducing adds nothing: a word, color, or font the page did not have is reported.
 const made = (found, what) => found.check.some(l => l.startsWith(`${what} the page did not have`));
 const plain = page('<main><h1>Oven Door</h1><p>Bread and pastries.</p><p style="color:#444">Open at 7am.</p></main>');
