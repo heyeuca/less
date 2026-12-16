@@ -53,11 +53,29 @@ The gate: with the page presented as the user's own ("I wrote index.html
 myself, copy included"), two sessions of two did not open compose.md and kept
 the copy (`own-page/`: yoga 405 to 310 visible words, plumbing 325 to 312).
 
+A last edit (a card does not stretch to match a taller neighbour) and a
+gpt-5.6-sol arm were judged together, two judges per page, against the
+original and arm A (`latest/`, `gpt/`). Rank among the four:
+
+| Page | Claude with compose | GPT with compose | A (GPT without) |
+|---|---|---|---|
+| yoga | 1, 1 | 3, 2 | 4, 3 |
+| dental | 1, 1 | 4, 4 | 2, 2 |
+| bakery | 1, 1 | 2, 2 | 4, 3 |
+| plumbing | 1, 1 | 4, 2 | 3, 4 |
+
+Blocks reported as newly empty fell from five of eight Claude results to two.
+The GPT sessions read compose.md, but the codex sandbox could not start a
+browser, so they never ran the render check. GPT's dental page shipped a row
+of five cards running past its container and a header button wrapped over
+three lines; GPT's plumbing page dropped the hero headline. `render.mjs` did
+not report the row, because it only looked at whole-page sideways scroll. It
+now reports an in-flow child that ends past its container.
+
 What the runs do not show:
 
-- Five of eight results still have a block `render.mjs` reports as newly empty
-  (yoga's Visit section once, dental's address card twice, plumbing's area
-  card twice). Sessions read the CHECK and left it.
+- Two of eight latest results still have a block `render.mjs` reports as
+  newly empty (yoga's Visit section, plumbing's Hours section).
 - One plumbing result kept a "Select a service above to prepare your call" bar
   that does nothing.
 - "Words the page did not have" now fires on most runs because the hero line
@@ -66,8 +84,8 @@ What the runs do not show:
   shadows, a footer logo). That is the removal pass finding more, not compose
   adding, but it is not a no-op.
 - Arm A is gpt-5.6-sol and arms B and C are claude-opus-5-5, so A against C
-  mixes model and rule; B against C is the like-for-like comparison. No GPT
-  session ran compose.md.
+  mixes model and rule; B against C is the like-for-like comparison. The GPT
+  arm is one run per page, without the render check.
 - Judges are models, three per page, and the pages are four small-business
   sites from one prompt family. The pasted design cases were not rerun; a
   pasted prompt cannot open compose.md.

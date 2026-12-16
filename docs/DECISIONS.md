@@ -283,7 +283,10 @@ four pages, two of them held out, against the original, the existing demo
 result (a different model), and the skill without the step. A page presented
 as the user's own did not get the step. The runs also showed `render.mjs`
 skipping whenever an agent ran it from the skill's folder; it now looks for
-Playwright beside the page too. Limits are in that directory's README.
+Playwright beside the page too. One gpt-5.6-sol run per page, in a sandbox that could not render, placed
+above the existing demo result in five of eight readings and shipped a
+squeezed row on one page; `render.mjs` now reports a child that runs past its
+container. Limits are in that directory's README.
 
 A smoke run is not a measurement. Adding five changes at once also gives up the
 guide's one change per measurement, so a later measurement can't attribute a

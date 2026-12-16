@@ -87,6 +87,20 @@ async function measureOne(page, AxeBuilder, load) {
     focus.push({ key, ring, target: Math.min(box.width, box.height) >= 24 });
   }
   const reflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+  // In-flow children that end to the right of the box holding them: a row squeezed past its container.
+  const spill = await page.evaluate(() => {
+    const plain = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : '');
+    const out = new Set();
+    for (const e of document.querySelectorAll('body *')) {
+      const p = e.parentElement;
+      if (p === document.body || !e.checkVisibility() || !/^(static|relative)$/.test(getComputedStyle(e).position)) continue;
+      const ps = getComputedStyle(p);
+      if (ps.overflowX !== 'visible' || ps.display === 'inline') continue;
+      const box = e.getBoundingClientRect();
+      if (box.width && box.right > p.getBoundingClientRect().right + 2) out.add(`${plain(e)} in ${plain(p)}`);
+    }
+    return [...out];
+  });
   // Text on a fixed or sticky element is legible when its fill is opaque or it blurs what is behind it.
   const overlays = await page.evaluate(minBlur => {
     const root = document.documentElement, saved = [root.style.scrollBehavior, document.body.style.scrollBehavior];
@@ -186,7 +200,7 @@ async function measureOne(page, AxeBuilder, load) {
     }
     return { words: tokens(document.body.innerText), allWords: tokens(all + ' ' + labels), colors: [...colors], fonts: [...fonts] };
   });
-  return { axe, nodes, focus, reflow, overlays, blocks, made };
+  return { axe, nodes, focus, reflow, overlays, blocks, made, spill };
 }
 
 // load(page) puts the page in place: goto for a target, setContent for a string.
@@ -247,6 +261,7 @@ export function compare(before, after) {
       const y = match(x);
       check.add(`${x.key} is ${x.height}px tall with ${x.empty}px empty (was ${y.empty}px empty) at ${width}px wide`);
     }
+    if (b.spill && a.spill) for (const key of a.spill) if (!b.spill.includes(key)) check.add(`${key} now runs past its container at ${width}px wide`);
   }
   // Reducing adds nothing: a word, color, or font the before page did not have at either width.
   const had = key => new Set(Object.values(before).flatMap(m => m.made?.[key] || []));

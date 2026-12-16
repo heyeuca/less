@@ -28,7 +28,8 @@ user's request. Add no section, image, or claim.
   address and phone beside the hours).
 - P6. Fit the height: each section is as tall as its content plus the
   page's own spacing. Drop fixed and viewport heights and tracks kept for
-  something that is gone.
+  something that is gone. A card ends where its content does, not
+  stretched to a taller neighbour.
 - P7. One form per kind: items of one kind (prices, hours, classes) share
   one list, table, or grid whose rows are full and aligned.
 - P8. One scale: bring type sizes, spacing, radii, and weights down to the
