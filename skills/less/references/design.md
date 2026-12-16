@@ -37,9 +37,10 @@ CHECK the request doesn't explain. Keep its report out of the reply.
 6. **R6 Cleanup:** utility classes or selectors that cancel or repeat each
    other (C12), or match nothing (C13).
 7. **R7 Repair:** fix what removals broke (C15). Restructure further only
-   on request, within the sections the user names.
+   on request.
 8. **R8 Consolidate:** values that serve one role become one value the code
    already uses for it (C14).
+9. **R9 Compose:** for a page you built, apply [compose.md](compose.md).
 
 ## Signals
 

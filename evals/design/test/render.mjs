@@ -4,7 +4,8 @@
 // D37 after). Findings follow an element when its siblings, text, or selector change. A lost focus ring and sideways scrolling at 320px are FIX items. The CLI
 // round-trips measure and compare on files, and skips with exit 0 where Playwright is missing.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { measure, compare, tools } from '../../../skills/less/scripts/render.mjs';
 
@@ -51,6 +52,25 @@ const twin = small => page(`<main><h1>Title</h1><a href="tel:1" style="padding:1
 expect('two controls with one name are not paired with each other', !(await diff(twin(false), twin(true))).fix.some(l => l.startsWith('Target')));
 const tall = n => page(`<main><h1>Title</h1>${Array.from({ length: n }, (_, i) => `<div class="wrap" style="min-height:${i === n - 1 ? 400 : 0}px"><p>${'Line of copy. '.repeat(i === n - 1 ? 1 : 200)}</p></div>`).join('')}</main>`);
 expect('numbered blocks are not matched when a sibling is gone', !band(await diff(tall(3), tall(2)), 1280));
+const row = (wide) => page(`<main><h1>Prices</h1><div class="grid" style="display:flex;gap:8px;width:600px">${[1, 2, 3].map(i => `<div class="card" style="flex:0 0 ${wide}px">Item ${i}</div>`).join('')}</div></main>`);
+const past = found => found.fix.some(l => l.includes('now runs past its container'));
+expect('a row squeezed past its container is a FIX', past(await diff(row(150), row(260))));
+expect('a row that fits is not', !past(await diff(row(150), row(180))));
+const tilt = deg => page(`<main><h1>Hours</h1><div class="grid" style="width:300px"><div class="card" style="transform:rotate(${deg}deg)">Open 7am to 3pm</div></div></main>`);
+expect('a tilted card that fits is not', !past(await diff(tilt(0), tilt(1))));
+const pill = w => page(`<main><h1>Clinic</h1><a href="tel:1" style="display:inline-block;width:${w}px;padding:12px">Call 555 014 3368 today</a></main>`);
+const taller = found => found.check.some(l => l.startsWith('Control is now'));
+expect('a control whose label wrapped is a CHECK', taller(await diff(pill(260), pill(60))));
+expect('a control that kept its height is not', !taller(await diff(pill(260), pill(240))));
+// Reducing adds nothing: a word, color, or font the page did not have is reported.
+const made = (found, what) => found.check.some(l => l.startsWith(`${what} the page did not have`));
+const plain = page('<main><h1>Oven Door</h1><p>Bread and pastries.</p><p style="color:#444">Open at 7am.</p></main>');
+const moved = await diff(plain, page('<main><h1>Oven Door</h1><p style="color:#444">Open at 7am. Bread and pastries.</p></main>'));
+expect('moving and merging what is there adds nothing', !made(moved, 'Words') && !made(moved, 'Colors') && !made(moved, 'Fonts'));
+expect('a new word is a CHECK', made(await diff(plain, page('<main><h1>Oven Door</h1><p>Bread and pastries, baked daily.</p></main>')), 'Words'));
+expect('a new color is a CHECK', made(await diff(plain, page('<main><h1 style="color:#b00">Oven Door</h1><p>Bread and pastries.</p></main>')), 'Colors'));
+expect('a new font is a CHECK', made(await diff(plain, page('<main><h1 style="font-family:Georgia">Oven Door</h1><p>Bread and pastries.</p></main>')), 'Fonts'));
+expect('a label that was hidden is not a new word', !made(await diff(page('<main><p hidden>Prices</p><p>Bread $4.</p></main>'), page('<main><h2>Prices</h2><p>Bread $4.</p></main>')), 'Words'));
 await browser.close();
 
 const out = mkdtempSync(tmpdir() + '/less-render-');
@@ -63,6 +83,9 @@ const [status, text] = cli(['compare', `${out}/snap.json`, `${out}/page.html`]);
 expect('CLI compare: a FIX exits 1', status === 1 && text.startsWith('FIX   Focus ring lost'));
 const [skipStatus, skipText] = cli(['measure', `${out}/page.html`, `${out}/x.json`], out);
 expect('CLI without Playwright skips with exit 0', skipStatus === 0 && skipText.startsWith('render check skipped'));
+writeFileSync('near.tmp.html', d23.before);
+expect('CLI run from another folder finds Playwright beside the page', cli(['measure', resolve('near.tmp.html'), `${out}/near.json`], out)[0] === 0 && existsSync(`${out}/near.json`));
+rmSync('near.tmp.html');
 expect('CLI usage error exits 2', cli(['compare'])[0] === 2);
 console.log(results.every(Boolean) ? 'SELF-TEST PASS' : 'SELF-TEST FAIL');
 process.exit(results.every(Boolean) ? 0 : 1);

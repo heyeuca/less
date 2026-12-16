@@ -11,13 +11,14 @@
 //   FIX     a new accessibility violation, a lost focus ring, a target under 24px,
 //           sideways scrolling at 320px, text over content with no opaque fill or blur
 //   CHECK   a control that is gone (fine if you meant to remove it);
-//           a block that is emptier than before (space kept for removed content)
+//           a block that is emptier than before (space kept for removed content);
+//           a word, color, or font the page did not have
 //
 // It measures two widths of one static load. A clean report is not proof the page is right.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 
 const VIEWPORTS = [{ width: 1280, height: 800 }, { width: 320, height: 640 }];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -83,9 +84,25 @@ async function measureOne(page, AxeBuilder, load) {
     await el.focus();
     const ring = (await style()) !== plain;
     await el.evaluate(e => e.blur());
-    focus.push({ key, ring, target: Math.min(box.width, box.height) >= 24 });
+    focus.push({ key, ring, target: Math.min(box.width, box.height) >= 24, height: Math.round(box.height) });
   }
   const reflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+  // In-flow children that end to the right of the box holding them: a row squeezed past its container.
+  const spill = await page.evaluate(() => {
+    const plain = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : '');
+    const out = new Set();
+    for (const e of document.querySelectorAll('body *')) {
+      const p = e.parentElement;
+      const es = getComputedStyle(e);
+      // A rotated box measures wider than it is laid out.
+      if (p === document.body || !e.checkVisibility() || !/^(static|relative)$/.test(es.position) || es.transform !== 'none') continue;
+      const ps = getComputedStyle(p);
+      if (ps.overflowX !== 'visible' || ps.display === 'inline') continue;
+      const box = e.getBoundingClientRect();
+      if (box.width && box.right > p.getBoundingClientRect().right + 2) out.add(`${plain(e)} in ${plain(p)}`);
+    }
+    return [...out];
+  });
   // Text on a fixed or sticky element is legible when its fill is opaque or it blurs what is behind it.
   const overlays = await page.evaluate(minBlur => {
     const root = document.documentElement, saved = [root.style.scrollBehavior, document.body.style.scrollBehavior];
@@ -165,7 +182,27 @@ async function measureOne(page, AxeBuilder, load) {
     }
     return out;
   }, MIN_BLOCK);
-  return { axe, nodes, focus, reflow, overlays, blocks };
+  // What the page is made of: its words, colors, and font families. The before page counts hidden
+  // text too, so moving a label out of a closed menu is not an addition.
+  const made = await page.evaluate(() => {
+    const tokens = t => [...new Set((t.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'’.,:-]*/gu) || []).map(w => w.replace(/[.,:'’-]+$/, '')))];
+    // Text nodes are joined with spaces: textContent runs "Filling" and "$180" together.
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let all = document.body.innerText;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!n.parentElement.closest('script,style,noscript,template')) all += ' ' + n.textContent;
+    const labels = [...document.querySelectorAll('[aria-label],[alt],[title]')].map(e => [e.getAttribute('aria-label'), e.getAttribute('alt'), e.getAttribute('title')].join(' ')).join(' ');
+    const colors = new Set(), fonts = new Set();
+    const rgb = v => (v.match(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g) || []).filter(c => !/^rgba\([^)]*,\s*0\)$|\/\s*0\)$/.test(c));
+    for (const e of document.querySelectorAll('body, body *')) {
+      if (!e.checkVisibility()) continue;
+      const s = getComputedStyle(e), own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (own) { rgb(s.color).forEach(c => colors.add(c)); fonts.add(s.fontFamily.split(',')[0].trim().replace(/["']/g, '').toLowerCase()); }
+      rgb(s.backgroundColor + ' ' + s.backgroundImage).forEach(c => colors.add(c));
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none') rgb(s[`border${side}Color`]).forEach(c => colors.add(c));
+    }
+    return { words: tokens(document.body.innerText), allWords: tokens(all + ' ' + labels), colors: [...colors], fonts: [...fonts] };
+  });
+  return { axe, nodes, focus, reflow, overlays, blocks, made, spill };
 }
 
 // load(page) puts the page in place: goto for a target, setContent for a string.
@@ -193,6 +230,14 @@ export function compare(before, after) {
     for (const n of b.nodes) if (!a.nodes.includes(n)) check.add(`Control is gone: ${n}`);
     // Two controls with the same text can't be told apart, so only a name used once on each page is compared.
     const single = (list, key) => list.filter(x => x.key === key).length === 1;
+    // A label that wrapped or an icon that lost its size makes a control much taller. Controls
+    // sharing a name are paired in order when both pages have as many.
+    for (const key of new Set(b.focus.map(f => f.key))) {
+      const was = b.focus.filter(f => f.key === key), now = a.focus.filter(f => f.key === key);
+      if (was.length === now.length) was.forEach((f, i) => {
+        if (f.height && now[i].height >= 1.4 * f.height && now[i].height - f.height >= 16) check.add(`Control is now ${now[i].height}px tall (was ${f.height}px) at ${width}px wide: ${key}`);
+      });
+    }
     for (const f of b.focus) {
       if (!single(b.focus, f.key) || !single(a.focus, f.key)) continue;
       const g = a.focus.find(x => x.key === f.key);
@@ -226,6 +271,18 @@ export function compare(before, after) {
       const y = match(x);
       check.add(`${x.key} is ${x.height}px tall with ${x.empty}px empty (was ${y.empty}px empty) at ${width}px wide`);
     }
+    if (b.spill && a.spill) for (const key of a.spill) if (!b.spill.includes(key)) fix.add(`${key} now runs past its container at ${width}px wide`);
+  }
+  // Reducing adds nothing: a word, color, or font the before page did not have at either width.
+  const had = key => new Set(Object.values(before).flatMap(m => m.made?.[key] || []));
+  const now = key => [...new Set(Object.values(after).flatMap(m => m.made?.[key] || []))];
+  if (Object.values(before).every(m => m.made)) {
+    const words = now('words').filter(w => !had('allWords').has(w));
+    if (words.length) check.add(`Words the page did not have: ${words.slice(0, 20).join(', ')}${words.length > 20 ? ', …' : ''}`);
+    const colors = now('colors').filter(c => !had('colors').has(c));
+    if (colors.length) check.add(`Colors the page did not have: ${colors.slice(0, 8).join(' ')}`);
+    const fonts = now('fonts').filter(f => !had('fonts').has(f));
+    if (fonts.length) check.add(`Fonts the page did not have: ${fonts.join(', ')}`);
   }
   return { fix: [...fix], check: [...check] };
 }
@@ -235,9 +292,11 @@ async function main([command, first, second]) {
     console.log('usage: node render.mjs measure TARGET SNAPSHOT | compare SNAPSHOT TARGET');
     return 2;
   }
-  const { chromium, AxeBuilder } = await tools();
-  if (!chromium) { console.log('render check skipped: Playwright is not installed in this project'); return 0; }
   const target = command === 'measure' ? first : second;
+  // Look where the command ran, then beside the page: an agent often runs this from the skill's folder.
+  let { chromium, AxeBuilder } = await tools();
+  if (!chromium && !/^https?:\/\//.test(target)) ({ chromium, AxeBuilder } = await tools(dirname(resolve(target))));
+  if (!chromium) { console.log('render check skipped: Playwright is not installed in this project'); return 0; }
   if (!/^https?:\/\//.test(target) && !existsSync(target)) { console.log(`no such file: ${target}`); return 2; }
   let browser;
   try { browser = await chromium.launch(); } catch { console.log('render check skipped: Playwright has no browser installed'); return 0; }

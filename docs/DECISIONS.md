@@ -272,6 +272,22 @@ sentences half the time, turning "To skip one, add" into "unless the merge
 commit includes". Wording stops here: it is a known GPT limit, seen only in
 pasted prompts, where `check.py` never runs.
 
+A fifth change answers "it removes, but the result does not look better"
+(`evals/results/compose/`). On a page the agent built, `compose.md` runs after
+the removals: keep the page's character, keep what the user gave prominent,
+only the user's facts, working controls, fill the width, fit the height, one
+form per kind, one scale. It adds no section, image, or claim, and
+`render.mjs compare` now reports words, colors, and fonts the page did not
+have. Blind judges ranked the result first in eleven of twelve readings across
+four pages, two of them held out, against the original, the existing demo
+result (a different model), and the skill without the step. A page presented
+as the user's own did not get the step. The runs also showed `render.mjs`
+skipping whenever an agent ran it from the skill's folder; it now looks for
+Playwright beside the page too. One gpt-5.6-sol run per page, in a sandbox that could not render, placed
+above the existing demo result in five of eight readings and shipped a
+squeezed row on one page; `render.mjs` now reports a child that runs past its
+container. Limits are in that directory's README.
+
 A smoke run is not a measurement. Adding five changes at once also gives up the
 guide's one change per measurement, so a later measurement can't attribute a
 result to one of them unless each is run as its own arm.

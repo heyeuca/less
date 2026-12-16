@@ -13,6 +13,8 @@ BUDGETS = {
     "skills/less/references/review.md": 250,
     "skills/less/references/restructure.md": 320,
     "skills/less/references/repo.md": 300,
+    # Loads only for a page the agent built, after the removals.
+    "skills/less/references/compose.md": 460,
 }
 
 
