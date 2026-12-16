@@ -82,6 +82,12 @@ screenshots put it first. A second
 GPT run stopped when the codex workspace ran out of credits, with dental
 unchanged, so it is not recorded.
 
+P5 then gained a sentence: a much smaller block joins its neighbour instead
+of sitting beside it. One Claude run per page on that text, not judged: the
+dental address card is gone and its row is no longer reported; yoga's Visit
+section is still reported as newly empty, and the bakery hours card runs past
+its container at 320px.
+
 What the runs do not show:
 
 - Two of eight latest results still have a block `render.mjs` reports as

@@ -3,7 +3,7 @@
 After the removals and repairs in [design.md](design.md), for a page you
 built, or when the user asks to improve what is left. A reduced page should
 read as finished, not stripped: recognisably the same page, saying only what
-the user said, with no empty halves. Build it from what the page already has
+the user said. Build it from what the page already has
 (its words, colors, fonts, spacing values, and images) and the words of the
 user's request. Add no section, image, or claim.
 
@@ -24,13 +24,12 @@ user's request. Add no section, image, or claim.
   says so ("Call 555 0100 to book"); with no such link, it goes. A status
   the page does not compute ("Open today") goes too.
 - P5. Fill the width: no row with an empty half and no lone card. The
-  remaining content takes the row, or a related block moves beside it (the
-  address and phone beside the hours).
+  remaining content takes the row, or a related block of similar size moves beside it. A much smaller one (an address beside the hours) joins that block instead.
 - P6. Fit the height: each section is as tall as its content plus the
   page's own spacing. Drop fixed and viewport heights and tracks kept for
   something that is gone. A card ends where its content does, not
   stretched to a taller neighbour.
-- P7. One form per kind: items of one kind (prices, hours, classes) share
+- P7. One form per kind: items of one kind share
   one list, table, or grid whose rows are full and aligned.
 - P8. One scale: bring type sizes, spacing, radii, and weights down to the
   few steps the page uses most. One style for the primary action; the rest
