@@ -98,7 +98,8 @@ all four ended with none. Given GPT's dental page and the command, an agent clea
 letting the price row wrap. The header button that wrapped its number over
 three lines stayed, because nothing reported it; `render.mjs` now reports a
 control that became much taller as a CHECK, and of all recorded results only
-that button is reported.
+that button is reported. Given that CHECK, an agent restored the icon's size
+rule and the button is one line again.
 
 What the runs do not show:
 
