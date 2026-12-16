@@ -74,7 +74,11 @@ now reports an in-flow child that ends past its container.
 
 The card sentence was then shortened to fit the word budget. One Claude run
 per page on that text (`final/`) had no FIX, and one block reported as newly
-empty (dental's hours and address row). These four were not judged. A second
+empty (dental's hours and address row). Judged against the original, arm A and arm B, they came first in four of
+six readings: dental 1, plumbing 1, yoga 3 and 1, bakery 3 and 1. Both third
+places came from the Sonnet judge, which called the page accurate but plain
+and put a page with invented copy above it; the Opus judge on the same four
+screenshots put it first. A second
 GPT run stopped when the codex workspace ran out of credits, with dental
 unchanged, so it is not recorded.
 
