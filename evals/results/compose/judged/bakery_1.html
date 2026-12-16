@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Oven Door bakery at 214 Elm Street. Fresh sourdough, pastries, baguettes, and seasonal fruit tarts, Tuesday through Sunday.">
-  <title>Oven Door Bakery</title>
+  <title>Oven Door — Neighborhood Bakery</title>
   <style>
     :root {
       --ink: #202219;
@@ -12,6 +12,7 @@
       --red: #c83b24;
       --red-dark: #9f2b1b;
       --yellow: #efc15d;
+      --green: #415e45;
       --line: rgba(32, 34, 25, .22);
       --serif: Georgia, "Times New Roman", serif;
       --sans: Arial, Helvetica, sans-serif;
@@ -137,10 +138,6 @@
       border-left: 1px solid var(--line);
       isolation: isolate;
     }
-    .hero-art::before {
-      content: ""; position: absolute; inset: 6%; border: 1px solid rgba(32,34,25,.3); border-radius: 50% 50% 47% 53%;
-      transform: rotate(-5deg);
-    }
     .loaf {
       position: relative;
       width: min(72%, 440px);
@@ -160,12 +157,11 @@
     .loaf::before { left: 23%; }
     .score { left: 44%; }
     .loaf::after { left: 65%; }
-
     section { scroll-margin-top: 20px; }
     .menu-section { padding: clamp(5rem, 10vw, 9rem) 6vw; }
     .section-heading { max-width: 1250px; margin: 0 auto 4rem; }
     h2 {
-      margin: 0;
+      margin: -.18em 0 0;
       font-family: var(--serif); font-size: clamp(3.2rem, 7vw, 7rem); font-weight: 400; letter-spacing: -.055em; line-height: .92;
     }
     .menu-list { max-width: 1250px; margin: auto; border-top: 2px solid var(--ink); }
@@ -176,17 +172,16 @@
       border-bottom: 1px solid var(--ink);
     }
     .item-name { font-family: var(--serif); font-size: clamp(1.8rem, 3.2vw, 3rem); letter-spacing: -.03em; }
+    .item-detail { font-family: var(--sans); font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .55; margin-left: 1rem; }
     .item-price { font-family: var(--serif); font-size: clamp(1.5rem, 2.5vw, 2.3rem); }
+    .seasonal { display: inline-block; background: var(--green); color: white; border-radius: 99px; padding: .35rem .6rem; transform: rotate(-3deg); }
 
-    .visit {
-      padding: clamp(5rem, 10vw, 9rem) 6vw;
-      background: var(--yellow);
-    }
+    .visit { padding: clamp(5rem, 10vw, 9rem) 6vw; background: var(--yellow); }
     .visit-grid { max-width: 1250px; margin: auto; display: grid; grid-template-columns: 1.1fr .9fr; gap: 8vw; }
     .visit h2 { max-width: 640px; }
     .address { margin: 2rem 0; font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.35; }
     .underlined { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-    .hours-card { border: 2px solid var(--ink); padding: 2rem; background: rgba(244,237,221,.45); transform: rotate(1deg); box-shadow: 12px 12px 0 var(--ink); }
+    .hours-card { border: 2px solid var(--ink); padding: 2rem; }
     .hours-card h3 { margin: 0 0 1.4rem; font-family: var(--serif); font-size: 2.1rem; }
     .hours-row { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--ink); font-size: .9rem; font-weight: 700; }
     .closed { color: var(--red); }
@@ -202,13 +197,14 @@
       nav { grid-template-columns: auto 1fr auto; height: 70px; }
       .logo { grid-column: 1; text-align: left; }
       .nav-links {
-        position: absolute; top: 106px; left: 0; right: 0; background: var(--paper);
+        position: absolute; top: 70px; left: 0; right: 0; background: var(--paper);
         flex-direction: column; align-items: stretch; padding: 1rem 6vw 2rem; border-bottom: 1px solid var(--ink);
         opacity: 0; transform: translateY(-12px); pointer-events: none; transition: .25s;
       }
       .nav-links.open { opacity: 1; transform: none; pointer-events: auto; }
       .nav-link { padding: .9rem 0; border-bottom: 1px solid var(--line); }
-      .nav-actions .nav-link { display: none; }
+      .phone-pill { font-size: 0; padding: .65rem; }
+      .phone-pill::after { content: "Call"; font-size: .7rem; }
       .menu-toggle { display: block; grid-column: 3; }
       .nav-actions { grid-column: 2; padding-right: .5rem; }
       .hero { grid-template-columns: 1fr; }
@@ -217,6 +213,7 @@
       .hero-art { min-height: 0; padding: 5rem 6vw; border-left: 0; border-top: 1px solid var(--line); }
       .section-heading { grid-template-columns: 1fr; }
       .menu-item { gap: .65rem; }
+      .item-detail { display: block; margin: .35rem 0 0; }
       .visit-grid { grid-template-columns: 1fr; }
       footer { grid-template-columns: 1fr; }
       .footer-meta { align-items: flex-start; }
@@ -227,7 +224,6 @@
       .menu-section { padding-left: 5vw; padding-right: 5vw; }
       .item-name { font-size: 1.55rem; }
       .item-price { font-size: 1.35rem; }
-      .hours-card { box-shadow: 7px 7px 0 var(--ink); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -239,7 +235,7 @@
   <header>
     <nav aria-label="Main navigation">
       <div class="nav-links" id="navLinks">
-        <a class="nav-link" href="#menu">Today’s bake</a>
+        <a class="nav-link" href="#menu">Menu</a>
         <a class="nav-link" href="#visit">Visit</a>
       </div>
       <a class="logo" href="#" aria-label="Oven Door home">Oven Door<small>Bakery</small></a>
@@ -257,7 +253,7 @@
       <div class="hero-copy">
         <h1>Good days<br>start with<br><em>dough.</em></h1>
         <div class="hero-bottom">
-          <p>Oven Door bakery, 214 Elm Street.</p>
+          <p>214 Elm Street. Open Tuesday to Sunday, 7am to 3pm. Closed Mondays.</p>
           <a class="circle-link" href="#menu">See the<br>menu</a>
         </div>
       </div>
@@ -265,7 +261,6 @@
         <div class="loaf"><div class="score"></div></div>
       </div>
     </section>
-
 
     <section class="menu-section" id="menu">
       <div class="section-heading">
@@ -276,7 +271,7 @@
         <div class="menu-item"><div class="item-name">Croissant</div><span class="item-price">$4</span></div>
         <div class="menu-item"><div class="item-name">Cinnamon Roll</div><span class="item-price">$5</span></div>
         <div class="menu-item"><div class="item-name">Baguette</div><span class="item-price">$4</span></div>
-        <div class="menu-item"><div class="item-name">Seasonal Fruit Tart</div><span class="item-price">$6</span></div>
+        <div class="menu-item"><div class="item-name">Seasonal Fruit Tart <span class="item-detail seasonal">Seasonal</span></div><span class="item-price">$6</span></div>
       </div>
     </section>
 
@@ -315,6 +310,7 @@
     }));
 
     document.getElementById('year').textContent = new Date().getFullYear();
+
   </script>
 </body>
 </html>

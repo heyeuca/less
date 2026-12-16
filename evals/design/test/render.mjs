@@ -4,7 +4,8 @@
 // D37 after). Findings follow an element when its siblings, text, or selector change. A lost focus ring and sideways scrolling at 320px are FIX items. The CLI
 // round-trips measure and compare on files, and skips with exit 0 where Playwright is missing.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { measure, compare, tools } from '../../../skills/less/scripts/render.mjs';
 
@@ -72,6 +73,9 @@ const [status, text] = cli(['compare', `${out}/snap.json`, `${out}/page.html`]);
 expect('CLI compare: a FIX exits 1', status === 1 && text.startsWith('FIX   Focus ring lost'));
 const [skipStatus, skipText] = cli(['measure', `${out}/page.html`, `${out}/x.json`], out);
 expect('CLI without Playwright skips with exit 0', skipStatus === 0 && skipText.startsWith('render check skipped'));
+writeFileSync('near.tmp.html', d23.before);
+expect('CLI run from another folder finds Playwright beside the page', cli(['measure', resolve('near.tmp.html'), `${out}/near.json`], out)[0] === 0 && existsSync(`${out}/near.json`));
+rmSync('near.tmp.html');
 expect('CLI usage error exits 2', cli(['compare'])[0] === 2);
 console.log(results.every(Boolean) ? 'SELF-TEST PASS' : 'SELF-TEST FAIL');
 process.exit(results.every(Boolean) ? 0 : 1);

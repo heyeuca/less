@@ -278,10 +278,12 @@ the removals: keep the page's character, keep what the user gave prominent,
 only the user's facts, working controls, fill the width, fit the height, one
 form per kind, one scale. It adds no section, image, or claim, and
 `render.mjs compare` now reports words, colors, and fonts the page did not
-have. Blind judges ranked the result first in ten of twelve readings across
+have. Blind judges ranked the result first in eleven of twelve readings across
 four pages, two of them held out, against the original, the existing demo
-result, and the skill without the step. The judged sessions ran without
-Playwright; the limits are listed in that directory's README.
+result (a different model), and the skill without the step. A page presented
+as the user's own did not get the step. The runs also showed `render.mjs`
+skipping whenever an agent ran it from the skill's folder; it now looks for
+Playwright beside the page too. Limits are in that directory's README.
 
 A smoke run is not a measurement. Adding five changes at once also gives up the
 guide's one change per measurement, so a later measurement can't attribute a

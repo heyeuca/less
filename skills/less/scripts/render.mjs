@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 
 const VIEWPORTS = [{ width: 1280, height: 800 }, { width: 320, height: 640 }];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -267,9 +267,11 @@ async function main([command, first, second]) {
     console.log('usage: node render.mjs measure TARGET SNAPSHOT | compare SNAPSHOT TARGET');
     return 2;
   }
-  const { chromium, AxeBuilder } = await tools();
-  if (!chromium) { console.log('render check skipped: Playwright is not installed in this project'); return 0; }
   const target = command === 'measure' ? first : second;
+  // Look where the command ran, then beside the page: an agent often runs this from the skill's folder.
+  let { chromium, AxeBuilder } = await tools();
+  if (!chromium && !/^https?:\/\//.test(target)) ({ chromium, AxeBuilder } = await tools(dirname(resolve(target))));
+  if (!chromium) { console.log('render check skipped: Playwright is not installed in this project'); return 0; }
   if (!/^https?:\/\//.test(target) && !existsSync(target)) { console.log(`no such file: ${target}`); return 2; }
   let browser;
   try { browser = await chromium.launch(); } catch { console.log('render check skipped: Playwright has no browser installed'); return 0; }

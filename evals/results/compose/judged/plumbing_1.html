@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fairline Plumbing serves Maple County. View service prices and hours, and call to schedule.">
+  <meta name="description" content="Fairline Plumbing provides straightforward plumbing service throughout Maple County. View flat-rate service prices and call to schedule.">
   <meta name="theme-color" content="#0b3340">
   <title>Fairline Plumbing | Maple County Plumber</title>
   <style>
@@ -51,7 +51,7 @@
     .nav-links a:not(.button):hover { color: var(--teal); }
     .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 800; text-decoration: none; cursor: pointer; box-shadow: 0 9px 24px rgba(12,112,110,.22); transition: transform .2s, background .2s, box-shadow .2s; }
     .button:hover { transform: translateY(-2px); background: var(--teal-dark); box-shadow: 0 13px 28px rgba(12,112,110,.28); }
-    .button:focus-visible, .menu-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .button:focus-visible, .menu-toggle:focus-visible, .service-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     .menu-toggle { display: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
 
     .hero { background: var(--cream); }
@@ -60,20 +60,27 @@
     h1 { max-width: 720px; margin: 0 0 22px; font-size: clamp(3rem, 6vw, 5.65rem); line-height: .95; letter-spacing: -.066em; color: var(--navy); }
     h1 em { color: var(--teal); font-style: normal; }
     .hero-copy > p { max-width: 610px; margin-bottom: 28px; color: var(--muted); font-size: 1.08rem; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-    .hero-art { display: grid; place-items: center; }
+    .hero-art { min-height: 470px; display: grid; place-items: center; }
     .art-card { position: relative; width: min(100%, 430px); aspect-ratio: .95; border-radius: 48% 48% 30px 30px; background: var(--teal); overflow: hidden; box-shadow: var(--shadow); }
     .plumber { position: absolute; inset: 32px 15px 0; width: calc(100% - 30px); height: calc(100% - 32px); }
 
     section { padding: 96px 0; }
-    .section-head { margin-bottom: 44px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 44px; }
     .section-head h2 { max-width: 650px; margin: 0; font-size: clamp(2.2rem, 4.4vw, 4rem); line-height: 1; letter-spacing: -.055em; color: var(--navy); }
+    .section-head p { max-width: 410px; margin: 0; color: var(--muted); }
 
-    .service-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
-    .service-card { min-width: 0; padding: 22px 20px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+    .service-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .service-card { appearance: none; position: relative; min-width: 0; padding: 22px 20px; text-align: left; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 18px; cursor: pointer; transition: transform .2s, border-color .2s, background .2s, box-shadow .2s; }
+    .service-card:hover { transform: translateY(-4px); border-color: rgba(12,112,110,.45); box-shadow: 0 15px 34px rgba(11,51,64,.09); }
+    .service-card[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); transform: translateY(-5px); box-shadow: 0 16px 34px rgba(11,51,64,.2); }
     .service-card h3 { margin-bottom: 7px; font-size: 1rem; letter-spacing: -.02em; }
     .service-card strong { display: block; font-size: 1.7rem; line-height: 1; color: var(--teal); }
+    .service-card[aria-pressed="true"] strong { color: #fff; }
+    .estimate-bar { margin-top: 18px; padding: 18px 20px; border-radius: 16px; background: var(--aqua); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .estimate-bar p { margin: 0; font-size: .88rem; color: var(--teal-dark); }
+    .estimate-bar strong { color: var(--navy); }
+    .estimate-bar .button { min-height: 42px; padding-inline: 17px; font-size: .84rem; white-space: nowrap; }
 
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .info-card { padding: 42px; border-radius: var(--radius); }
@@ -92,14 +99,13 @@
 
     @media (max-width: 940px) {
       .menu-toggle { display: grid; place-items: center; }
-      .nav-links { position: fixed; inset: 88px 20px auto; padding: 24px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); flex-direction: column; align-items: stretch; gap: 8px; transform: translateY(-16px); opacity: 0; visibility: hidden; transition: .2s; }
+      .nav-links { position: fixed; inset: 76px 20px auto; padding: 24px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); flex-direction: column; align-items: stretch; gap: 8px; transform: translateY(-16px); opacity: 0; visibility: hidden; transition: transform .2s, opacity .2s, visibility .2s; }
       .nav-links a { padding: 10px 8px; }
       .nav-links .button { margin-top: 7px; }
       .nav-links.open { transform: none; opacity: 1; visibility: visible; }
       .hero-grid { grid-template-columns: 1fr; padding-top: 64px; gap: 30px; }
       .hero-copy { text-align: center; }
       .hero-copy > p { margin-inline: auto; }
-      .hero-actions { justify-content: center; }
       .hero-art { width: min(520px, 100%); margin-inline: auto; }
       .service-grid { grid-template-columns: repeat(2, 1fr); }
       .service-card:last-child { grid-column: 1 / -1; }
@@ -110,14 +116,17 @@
       .wrap { width: min(100% - 28px, 1160px); }
       .nav { min-height: 68px; }
       .brand-mark { width: 38px; height: 38px; }
-      .nav-links { inset: 80px 14px auto; }
+      .nav-links { inset: 68px 14px auto; }
       section { padding: 72px 0; }
       .hero-grid { padding: 56px 0 58px; }
       h1 { font-size: clamp(2.8rem, 15vw, 4.2rem); }
-      .hero-actions { align-items: stretch; flex-direction: column; }
-      .hero-actions .button { width: 100%; }
+      .hero-copy .button { width: 100%; }
+      .hero-art { min-height: 360px; }
+      .art-card { width: calc(100% - 24px); }
+      .section-head { align-items: flex-start; flex-direction: column; }
       .service-grid { grid-template-columns: 1fr; }
       .service-card:last-child { grid-column: auto; }
+      .estimate-bar { align-items: stretch; flex-direction: column; }
       .info-card { padding: 30px 24px; }
       .footer-row { align-items: flex-start; flex-direction: column; }
     }
@@ -155,13 +164,11 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>Plumbing help, <em>without the guesswork.</em></h1>
-          <p>Fairline Plumbing serves Maple County.</p>
-          <div class="hero-actions">
-            <a class="button" href="tel:+15550147731">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5V17l-4-1-1 2c-3.8-1.6-6.4-4.2-8-8l2-1-1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              Call to schedule
-            </a>
-          </div>
+          <p>Fairline Plumbing serves Maple County. Open Monday to Friday, 8am to 6pm, and Saturday, 9am to 1pm. Closed Sundays.</p>
+          <a class="button" href="tel:+15550147731">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5V17l-4-1-1 2c-3.8-1.6-6.4-4.2-8-8l2-1-1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Call to schedule
+          </a>
         </div>
 
         <div class="hero-art" aria-hidden="true">
@@ -193,14 +200,29 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Services &amp; pricing</h2>
+          <p>Choose a service to see it in the call prompt, then give us a ring to talk through what’s happening.</p>
         </div>
-        <ul class="service-grid">
-          <li class="service-card"><h3>Drain cleaning</h3><strong>$120</strong></li>
-          <li class="service-card"><h3>Faucet repair</h3><strong>$95</strong></li>
-          <li class="service-card"><h3>Toilet repair</h3><strong>$110</strong></li>
-          <li class="service-card"><h3>Water heater flush</h3><strong>$150</strong></li>
-          <li class="service-card"><h3>Leak inspection</h3><strong>$80</strong></li>
-        </ul>
+        <div class="service-grid" role="group" aria-label="Choose a plumbing service">
+          <button class="service-card" type="button" data-service="Drain cleaning" data-price="$120" aria-pressed="false">
+            <h3>Drain cleaning</h3><strong>$120</strong>
+          </button>
+          <button class="service-card" type="button" data-service="Faucet repair" data-price="$95" aria-pressed="false">
+            <h3>Faucet repair</h3><strong>$95</strong>
+          </button>
+          <button class="service-card" type="button" data-service="Toilet repair" data-price="$110" aria-pressed="false">
+            <h3>Toilet repair</h3><strong>$110</strong>
+          </button>
+          <button class="service-card" type="button" data-service="Water heater flush" data-price="$150" aria-pressed="false">
+            <h3>Water heater flush</h3><strong>$150</strong>
+          </button>
+          <button class="service-card" type="button" data-service="Leak inspection" data-price="$80" aria-pressed="false">
+            <h3>Leak inspection</h3><strong>$80</strong>
+          </button>
+        </div>
+        <div class="estimate-bar" aria-live="polite">
+          <p id="service-selection">Select a service above to prepare your call.</p>
+          <a class="button" id="service-call" href="tel:+15550147731">Call Fairline</a>
+        </div>
       </div>
     </section>
 
@@ -216,7 +238,7 @@
         </article>
         <article class="info-card area">
           <h2>Serving Maple County.</h2>
-          <p>Call us to schedule a visit.</p>
+          <p>Fairline Plumbing serves customers throughout Maple County.</p>
           <a class="button" href="tel:+15550147731">Call (555) 014-7731</a>
         </article>
       </div>
@@ -225,7 +247,7 @@
 
   <footer>
     <div class="wrap footer-row">
-      <a class="brand" href="#top">Fairline Plumbing</a>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">F</span>Fairline Plumbing</a>
       <p>© <span id="year"></span> Fairline Plumbing</p>
       <a href="tel:+15550147731">(555) 014-7731</a>
     </div>
@@ -248,6 +270,19 @@
       menuButton.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
     });
     navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+
+    const cards = document.querySelectorAll('.service-card');
+    const selection = document.getElementById('service-selection');
+    cards.forEach(card => card.addEventListener('click', () => {
+      const wasSelected = card.getAttribute('aria-pressed') === 'true';
+      cards.forEach(item => item.setAttribute('aria-pressed', 'false'));
+      if (wasSelected) {
+        selection.textContent = 'Select a service above to prepare your call.';
+        return;
+      }
+      card.setAttribute('aria-pressed', 'true');
+      selection.innerHTML = '<strong>' + card.dataset.service + ' · ' + card.dataset.price + '</strong> — call to discuss and schedule.';
+    }));
 
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fairline Plumbing serves Maple County. View service prices and call (555) 014-7731.">
+  <meta name="description" content="Fairline Plumbing serves Maple County. View service prices and call to schedule.">
   <meta name="theme-color" content="#0b3340">
   <title>Fairline Plumbing | Maple County Plumber</title>
   <style>
@@ -60,30 +60,28 @@
     h1 { max-width: 720px; margin: 0 0 22px; font-size: clamp(3rem, 6vw, 5.65rem); line-height: .95; letter-spacing: -.066em; color: var(--navy); }
     h1 em { color: var(--teal); font-style: normal; }
     .hero-copy > p { max-width: 610px; margin-bottom: 28px; color: var(--muted); font-size: 1.08rem; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-    .hero-art { display: grid; place-items: center; }
+    .hero-art { min-height: 470px; display: grid; place-items: center; }
     .art-card { position: relative; width: min(100%, 430px); aspect-ratio: .95; border-radius: 48% 48% 30px 30px; background: var(--teal); overflow: hidden; box-shadow: var(--shadow); }
     .plumber { position: absolute; inset: 32px 15px 0; width: calc(100% - 30px); height: calc(100% - 32px); }
 
     section { padding: 96px 0; }
-    .section-head { max-width: 650px; margin: 0 0 44px; font-size: clamp(2.2rem, 4.4vw, 4rem); line-height: 1; letter-spacing: -.055em; color: var(--navy); }
+    .services h2 { margin: 0 0 44px; font-size: clamp(2.2rem, 4.4vw, 4rem); line-height: 1; letter-spacing: -.055em; color: var(--navy); }
 
     .service-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
     .service-card { min-width: 0; padding: 22px 20px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
     .service-card h3 { margin-bottom: 7px; font-size: 1rem; letter-spacing: -.02em; }
     .service-card strong { display: block; font-size: 1.7rem; line-height: 1; color: var(--teal); }
 
-    #hours { padding-top: 0; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .info-card { padding: 42px; border-radius: var(--radius); }
     .hours { background: var(--cream); }
-    .area { background: var(--aqua); display: flex; flex-direction: column; align-items: flex-start; }
+    .area { background: var(--aqua); }
     .info-card h2 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1; letter-spacing: -.05em; }
     .hours-list { margin: 28px 0 0; padding: 0; list-style: none; }
     .hours-list li { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
     .hours-list span { color: var(--muted); }
-    .area .button { margin-top: auto; }
+    .area .button { margin-top: 26px; }
 
     footer { padding: 30px 0; border-top: 1px solid var(--line); }
     .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; color: var(--muted); font-size: .78rem; }
@@ -92,14 +90,13 @@
 
     @media (max-width: 940px) {
       .menu-toggle { display: grid; place-items: center; }
-      .nav-links { position: fixed; inset: 112px 20px auto; padding: 24px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); flex-direction: column; align-items: stretch; gap: 8px; transform: translateY(-16px); opacity: 0; visibility: hidden; transition: .2s; }
+      .nav-links { position: fixed; inset: 76px 20px auto; padding: 24px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); flex-direction: column; align-items: stretch; gap: 8px; transform: translateY(-16px); opacity: 0; visibility: hidden; transition: .2s; }
       .nav-links a { padding: 10px 8px; }
       .nav-links .button { margin-top: 7px; }
       .nav-links.open { transform: none; opacity: 1; visibility: visible; }
       .hero-grid { grid-template-columns: 1fr; padding-top: 64px; gap: 30px; }
       .hero-copy { text-align: center; }
       .hero-copy > p { margin-inline: auto; }
-      .hero-actions { justify-content: center; }
       .hero-art { width: min(520px, 100%); margin-inline: auto; }
       .service-grid { grid-template-columns: repeat(2, 1fr); }
       .service-card:last-child { grid-column: 1 / -1; }
@@ -110,12 +107,13 @@
       .wrap { width: min(100% - 28px, 1160px); }
       .nav { min-height: 68px; }
       .brand-mark { width: 38px; height: 38px; }
-      .nav-links { inset: 102px 14px auto; }
+      .nav-links { inset: 68px 14px auto; }
       section { padding: 72px 0; }
       .hero-grid { padding: 56px 0 58px; }
       h1 { font-size: clamp(2.8rem, 15vw, 4.2rem); }
-      .hero-actions { align-items: stretch; flex-direction: column; }
-      .hero-actions .button { width: 100%; }
+      .hero-copy .button { width: 100%; }
+      .hero-art { min-height: 360px; }
+      .art-card { width: calc(100% - 24px); }
       .service-grid { grid-template-columns: 1fr; }
       .service-card:last-child { grid-column: auto; }
       .info-card { padding: 30px 24px; }
@@ -155,13 +153,11 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>Plumbing help, <em>without the guesswork.</em></h1>
-          <p>Fairline Plumbing serves Maple County. Open Monday to Friday, 8am to 6pm, and Saturday, 9am to 1pm. Closed Sundays.</p>
-          <div class="hero-actions">
-            <a class="button" href="tel:+15550147731">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5V17l-4-1-1 2c-3.8-1.6-6.4-4.2-8-8l2-1-1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              Call to schedule
-            </a>
-          </div>
+          <p>Fairline Plumbing serves Maple County.</p>
+          <a class="button" href="tel:+15550147731">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5V17l-4-1-1 2c-3.8-1.6-6.4-4.2-8-8l2-1-1-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Call to schedule
+          </a>
         </div>
 
         <div class="hero-art" aria-hidden="true">
@@ -189,9 +185,9 @@
       </div>
     </section>
 
-    <section id="services">
+    <section class="services" id="services">
       <div class="wrap">
-        <h2 class="section-head">Services &amp; pricing</h2>
+        <h2>Services &amp; pricing</h2>
         <ul class="service-grid">
           <li class="service-card"><h3>Drain cleaning</h3><strong>$120</strong></li>
           <li class="service-card"><h3>Faucet repair</h3><strong>$95</strong></li>

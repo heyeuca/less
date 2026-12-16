@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Still Point Yoga, 9 Mill Lane, second floor. Your first class is free.">
+  <meta name="description" content="Still Point Yoga at 9 Mill Lane, second floor. Your first class is free.">
   <meta name="theme-color" content="#26352c">
-  <title>Still Point Yoga</title>
+  <title>Still Point Yoga — Find your center</title>
   <style>
     :root {
       --ink: #26352c;
@@ -31,7 +31,7 @@
     }
     body.menu-open { overflow: hidden; }
     a { color: inherit; }
-    button { font: inherit; }
+    button, input, select { font: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
     .skip-link { position: fixed; top: -5rem; left: 1rem; z-index: 100; padding: .8rem 1rem; background: var(--paper); }
     .skip-link:focus { top: 1rem; }
@@ -54,11 +54,9 @@
     .brand strong { font-family: var(--serif); font-size: 1.16rem; font-weight: 500; letter-spacing: -.02em; }
     nav { display: flex; align-items: center; gap: clamp(1rem, 2.3vw, 2.5rem); }
     nav a { font-size: .77rem; font-weight: 700; letter-spacing: .12em; text-decoration: none; text-transform: uppercase; }
-    nav a:not(.nav-cta) { position: relative; }
-    nav a:not(.nav-cta)::after { content: ""; position: absolute; right: 0; bottom: -.3rem; left: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: right; transition: transform .25s; }
+    nav a { position: relative; }
+    nav a::after { content: ""; position: absolute; right: 0; bottom: -.3rem; left: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: right; transition: transform .25s; }
     nav a:hover::after, nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
-    .nav-cta { padding: .7rem 1.1rem; color: var(--paper); background: var(--ink); border: 1px solid var(--ink); }
-    .nav-cta:hover { color: var(--ink); background: transparent; }
     .menu-button { display: none; width: 42px; height: 42px; padding: 0; color: inherit; background: transparent; border: 1px solid var(--line); }
 
     .hero {
@@ -73,7 +71,7 @@
     h1 em { color: var(--clay); font-weight: 400; }
     .hero-copy > p { max-width: 510px; margin-bottom: 2.2rem; color: #526057; font-size: clamp(1rem, 1.5vw, 1.18rem); }
     .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
-    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: .85rem 1.25rem; border: 1px solid var(--ink); border-radius: 0; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-decoration: none; text-transform: uppercase; cursor: pointer; transition: color .2s, background .2s; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: .85rem 1.25rem; border: 1px solid var(--ink); border-radius: 0; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-decoration: none; text-transform: uppercase; cursor: pointer; }
     .button.primary { color: var(--paper); background: var(--ink); }
     .button.primary:hover, .button.primary:focus-visible { color: var(--ink); background: transparent; }
     .text-link { font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-underline-offset: .35rem; text-transform: uppercase; }
@@ -94,19 +92,17 @@
     .figure .hand.left { right: -2%; }
     .figure .hand.right { left: -2%; }
 
-
     section { padding: clamp(5rem, 9vw, 9rem) 5vw; }
     .section-inner { max-width: 1280px; margin: auto; }
     h2 { max-width: 760px; margin-bottom: clamp(3rem, 6vw, 6rem); font-family: var(--serif); font-size: clamp(2.8rem, 5.7vw, 6.2rem); font-weight: 400; line-height: .95; letter-spacing: -.052em; }
 
     .schedule { background: var(--paper); }
     .schedule-grid { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
-    .day { position: relative; padding: 1.3rem 1rem; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+    .day { position: relative; min-height: 220px; padding: 1.3rem 1rem; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
     .day.today { color: var(--paper); background: var(--ink); }
     .day.today::after { content: "Today"; position: absolute; top: .7rem; right: .7rem; color: var(--sun); font-size: .55rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     .day-name { display: block; margin-bottom: 3.5rem; font-family: var(--serif); font-size: 1.1rem; }
-    .time { padding: .65rem 0; border-top: 1px solid currentColor; }
-    .time strong { font-family: var(--serif); font-size: 1.1rem; font-weight: 400; }
+    .time { padding: .65rem 0; border-top: 1px solid currentColor; font-family: var(--serif); font-size: 1.1rem; }
 
     .pricing { background: var(--cream); }
     .pricing-list { border-top: 1px solid var(--ink); }
@@ -115,8 +111,7 @@
     .price { min-width: 96px; font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.7rem); text-align: right; }
     .free-banner { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; margin-top: 3rem; padding: clamp(1.6rem, 3vw, 2.5rem); color: var(--paper); background: var(--clay); }
     .free-banner p { margin: 0; font-family: var(--serif); font-size: clamp(1.7rem, 3.8vw, 3.7rem); line-height: 1; }
-    .free-banner .button { color: var(--ink); border-color: var(--paper); background: var(--paper); }
-    .free-banner .button:hover { color: var(--paper); background: transparent; }
+    .free-banner .button:hover { color: var(--clay); background: var(--paper); }
 
     .visit { background: var(--paper); }
     .visit .section-inner { display: grid; grid-template-columns: .75fr 1.25fr; gap: 4vw; align-items: start; }
@@ -128,13 +123,11 @@
     .footer-meta { display: flex; align-items: flex-end; gap: 2rem; color: #b9c0ba; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
     .footer-meta a { text-underline-offset: .25rem; }
 
-
     @media (max-width: 980px) {
       .hero { grid-template-columns: 1fr; }
       .hero-art { min-height: 600px; border-top: 1px solid var(--line); border-left: 0; }
-      .visit .section-inner { grid-template-columns: 1fr; }
-      .visit h2 { margin-bottom: 2rem; }
       .schedule-grid { grid-template-columns: repeat(4, 1fr); }
+      .visit .section-inner { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 720px) {
@@ -144,7 +137,6 @@
       nav { position: fixed; inset: 0; z-index: -1; display: flex; flex-direction: column; justify-content: center; gap: 2rem; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .2s; }
       nav.open { z-index: 9; opacity: 1; pointer-events: auto; }
       nav a { font-family: var(--serif); font-size: 2rem; font-weight: 400; letter-spacing: -.02em; text-transform: none; }
-      .nav-cta { color: var(--ink); background: transparent; border: 0; }
       h1 { font-size: clamp(4.2rem, 22vw, 7rem); }
       .hero-copy { padding: 5rem 6vw; }
       .hero-art { min-height: 470px; }
@@ -153,6 +145,8 @@
       .figure { right: 17%; width: 62%; }
       section { padding-right: 6vw; padding-left: 6vw; }
       .schedule-grid { grid-template-columns: repeat(2, 1fr); }
+      .day { min-height: 195px; }
+      .price-row { gap: .5rem 1rem; }
       .free-banner { grid-template-columns: 1fr; }
       footer { grid-template-columns: 1fr; }
       .footer-meta { flex-wrap: wrap; }
@@ -162,6 +156,7 @@
       .brand strong { font-size: 1rem; }
       .hero-art { min-height: 410px; }
       .schedule-grid { grid-template-columns: 1fr; }
+      .day { min-height: auto; }
       .day-name { margin-bottom: 2rem; }
       .footer-meta { align-items: flex-start; flex-direction: column; gap: .8rem; }
     }
@@ -184,7 +179,6 @@
       <a href="#schedule">Schedule</a>
       <a href="#pricing">Pricing</a>
       <a href="#visit">Visit</a>
-      <a class="nav-cta" href="tel:+15550145520">Call to book</a>
     </nav>
   </header>
 
@@ -192,10 +186,9 @@
     <section class="hero" id="top">
       <div class="hero-copy">
         <h1>Find the<br><em>still point.</em></h1>
-        <p>Yoga at 9 Mill Lane, second floor. Your first class is free.</p>
+        <p>Yoga at 9 Mill Lane, second floor. Classes Monday to Saturday at 7am and 6pm, Sunday at 10am only. Your first class is free.</p>
         <div class="hero-actions">
-          <a class="button primary" href="tel:+15550145520">Call to book your free class</a>
-          <a class="text-link" href="#schedule">See the schedule</a>
+          <a class="button primary" href="tel:+15550145520">Call (555) 014-5520 to book</a>
         </div>
       </div>
       <div class="hero-art" role="img" aria-label="Abstract figure seated in a calm yoga pose beneath a golden sun">
@@ -211,13 +204,13 @@
       <div class="section-inner">
         <h2>Schedule</h2>
         <div class="schedule-grid" aria-label="Weekly class schedule">
-          <article class="day" data-day="1"><span class="day-name">Monday</span><div class="time"><strong>7am</strong></div><div class="time"><strong>6pm</strong></div></article>
-          <article class="day" data-day="2"><span class="day-name">Tuesday</span><div class="time"><strong>7am</strong></div><div class="time"><strong>6pm</strong></div></article>
-          <article class="day" data-day="3"><span class="day-name">Wednesday</span><div class="time"><strong>7am</strong></div><div class="time"><strong>6pm</strong></div></article>
-          <article class="day" data-day="4"><span class="day-name">Thursday</span><div class="time"><strong>7am</strong></div><div class="time"><strong>6pm</strong></div></article>
-          <article class="day" data-day="5"><span class="day-name">Friday</span><div class="time"><strong>7am</strong></div><div class="time"><strong>6pm</strong></div></article>
-          <article class="day" data-day="6"><span class="day-name">Saturday</span><div class="time"><strong>7am</strong></div><div class="time"><strong>6pm</strong></div></article>
-          <article class="day" data-day="0"><span class="day-name">Sunday</span><div class="time"><strong>10am</strong></div></article>
+          <article class="day" data-day="1"><span class="day-name">Monday</span><div class="time">7am</div><div class="time">6pm</div></article>
+          <article class="day" data-day="2"><span class="day-name">Tuesday</span><div class="time">7am</div><div class="time">6pm</div></article>
+          <article class="day" data-day="3"><span class="day-name">Wednesday</span><div class="time">7am</div><div class="time">6pm</div></article>
+          <article class="day" data-day="4"><span class="day-name">Thursday</span><div class="time">7am</div><div class="time">6pm</div></article>
+          <article class="day" data-day="5"><span class="day-name">Friday</span><div class="time">7am</div><div class="time">6pm</div></article>
+          <article class="day" data-day="6"><span class="day-name">Saturday</span><div class="time">7am</div><div class="time">6pm</div></article>
+          <article class="day" data-day="0"><span class="day-name">Sunday</span><div class="time">10am</div></article>
         </div>
       </div>
     </section>
@@ -231,7 +224,7 @@
           <article class="price-row"><h3>Monthly unlimited</h3><span class="price">$140</span></article>
           <article class="price-row"><h3>Private session</h3><span class="price">$75</span></article>
         </div>
-        <div class="free-banner"><p>Your first class is free.</p><a class="button" href="tel:+15550145520">Call (555) 014-5520</a></div>
+        <div class="free-banner"><p>Your first class is free.</p><a class="button primary" href="tel:+15550145520">Call (555) 014-5520 to book</a></div>
       </div>
     </section>
 
