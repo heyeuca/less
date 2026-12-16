@@ -84,7 +84,7 @@ async function measureOne(page, AxeBuilder, load) {
     await el.focus();
     const ring = (await style()) !== plain;
     await el.evaluate(e => e.blur());
-    focus.push({ key, ring, target: Math.min(box.width, box.height) >= 24 });
+    focus.push({ key, ring, target: Math.min(box.width, box.height) >= 24, height: Math.round(box.height) });
   }
   const reflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
   // In-flow children that end to the right of the box holding them: a row squeezed past its container.
@@ -230,6 +230,14 @@ export function compare(before, after) {
     for (const n of b.nodes) if (!a.nodes.includes(n)) check.add(`Control is gone: ${n}`);
     // Two controls with the same text can't be told apart, so only a name used once on each page is compared.
     const single = (list, key) => list.filter(x => x.key === key).length === 1;
+    // A label that wrapped or an icon that lost its size makes a control much taller. Controls
+    // sharing a name are paired in order when both pages have as many.
+    for (const key of new Set(b.focus.map(f => f.key))) {
+      const was = b.focus.filter(f => f.key === key), now = a.focus.filter(f => f.key === key);
+      if (was.length === now.length) was.forEach((f, i) => {
+        if (f.height && now[i].height >= 1.4 * f.height && now[i].height - f.height >= 16) check.add(`Control is now ${now[i].height}px tall (was ${f.height}px) at ${width}px wide: ${key}`);
+      });
+    }
     for (const f of b.focus) {
       if (!single(b.focus, f.key) || !single(a.focus, f.key)) continue;
       const g = a.focus.find(x => x.key === f.key);

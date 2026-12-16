@@ -94,7 +94,11 @@ only GPT's dental row is reported.
 
 Whether a session acts on a FIX: in four of the last 24 Claude sessions
 `render.mjs` reported one mid-run (a contrast failure on yoga each time), and
-all four ended with none. No session has yet met the overrun FIX.
+all four ended with none. Given GPT's dental page and the command, an agent cleared the overrun FIX by
+letting the price row wrap. The header button that wrapped its number over
+three lines stayed, because nothing reported it; `render.mjs` now reports a
+control that became much taller as a CHECK, and of all recorded results only
+that button is reported.
 
 What the runs do not show:
 

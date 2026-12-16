@@ -58,6 +58,10 @@ expect('a row squeezed past its container is a FIX', past(await diff(row(150), r
 expect('a row that fits is not', !past(await diff(row(150), row(180))));
 const tilt = deg => page(`<main><h1>Hours</h1><div class="grid" style="width:300px"><div class="card" style="transform:rotate(${deg}deg)">Open 7am to 3pm</div></div></main>`);
 expect('a tilted card that fits is not', !past(await diff(tilt(0), tilt(1))));
+const pill = w => page(`<main><h1>Clinic</h1><a href="tel:1" style="display:inline-block;width:${w}px;padding:12px">Call 555 014 3368 today</a></main>`);
+const taller = found => found.check.some(l => l.startsWith('Control is now'));
+expect('a control whose label wrapped is a CHECK', taller(await diff(pill(260), pill(60))));
+expect('a control that kept its height is not', !taller(await diff(pill(260), pill(240))));
 // Reducing adds nothing: a word, color, or font the page did not have is reported.
 const made = (found, what) => found.check.some(l => l.startsWith(`${what} the page did not have`));
 const plain = page('<main><h1>Oven Door</h1><p>Bread and pastries.</p><p style="color:#444">Open at 7am.</p></main>');
