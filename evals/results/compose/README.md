@@ -72,6 +72,12 @@ three lines; GPT's plumbing page dropped the hero headline. `render.mjs` did
 not report the row, because it only looked at whole-page sideways scroll. It
 now reports an in-flow child that ends past its container.
 
+The card sentence was then shortened to fit the word budget. One Claude run
+per page on that text (`final/`) had no FIX, and one block reported as newly
+empty (dental's hours and address row). These four were not judged. A second
+GPT run stopped when the codex workspace ran out of credits, with dental
+unchanged, so it is not recorded.
+
 What the runs do not show:
 
 - Two of eight latest results still have a block `render.mjs` reports as
