@@ -92,6 +92,10 @@ one degree and measures 2px wider than it is laid out. `render.mjs` now skips
 transformed boxes and reports a real overrun as FIX; of all recorded results
 only GPT's dental row is reported.
 
+Whether a session acts on a FIX: in four of the last 24 Claude sessions
+`render.mjs` reported one mid-run (a contrast failure on yoga each time), and
+all four ended with none. No session has yet met the overrun FIX.
+
 What the runs do not show:
 
 - Two of eight latest results still have a block `render.mjs` reports as
